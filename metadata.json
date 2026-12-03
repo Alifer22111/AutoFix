@@ -1,0 +1,6 @@
+{
+  "name": "AutoFix - Gestão de Ordens de Serviço & Oficina",
+  "description": "Sistema ágil para lançamento de ordens de serviço automotivas com foco em mão de obra, cadastro simplificado de veículos, cálculo automático, salvamento contínuo, envio via WhatsApp, relatórios em PDF/Excel e dashboard operacional.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
