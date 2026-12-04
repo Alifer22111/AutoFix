@@ -1,17 +1,3448 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AutoFix Pro - Gestão de Ordens de Serviço & Oficina</title>
-    <meta name="description" content="Sistema de gestão de ordens de serviço, cálculo de mão de obra e peças, envio via WhatsApp e relatórios PDF/Excel." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  </head>
-  <body class="bg-slate-100 text-slate-800 antialiased min-h-screen selection:bg-blue-600 selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoFix - Gestão de Ordens de Serviço &amp; Oficina</title>
+  <meta name="description" content="Sistema ágil para lançamento de ordens de serviço automotivas com foco em mão de obra, cadastro simplificado de veículos, cálculo automático, salvamento contínuo, envio via WhatsApp, relatórios em PDF/Excel e dashboard operacional." />
+  <meta property="og:title" content="AutoFix - Gestão de Ordens de Serviço &amp; Oficina" />
+  <meta property="og:description" content="Sistema ágil para lançamento de ordens de serviço automotivas com controle de estoque, sugestões inteligentes e envio via WhatsApp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sec: #475569;
+      --text-muted: #64748b;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.16);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
 
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .mono, .tabular-nums { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      flex: 1;
+    }
+
+    /* Top Navbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--text-main);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main); line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; max-width: 190px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .nav-btn.active { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-sec);
+    }
+    .nav-btn.active .nav-count { background: #dbeafe; color: var(--blue); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-size: 12px;
+    }
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--text-main);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      padding: 6px 8px;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .mobile-nav { display: flex; }
+      .user-chip-text { display: none; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; gap: 5px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; gap: 4px; }
+    .btn-icon { padding: 6px; width: 30px; height: 30px; }
+
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); }
+    .btn-dark { background: var(--text-main); border-color: var(--text-main); color: #fff; }
+    .btn-dark:hover:not(:disabled) { background: #1e293b; border-color: #1e293b; }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-emerald:hover:not(:disabled) { background: #047857; border-color: #047857; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: #b45309; border-color: #b45309; }
+    .btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-sec); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); color: var(--text-main); border-color: transparent; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-body { padding: 18px; }
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .page-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: var(--text-main); }
+    .page-subtitle { font-size: 13px; color: var(--text-muted); margin: 2px 0 0; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+    .col-span-8 { grid-column: span 8; }
+    .col-span-4 { grid-column: span 4; }
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .col-span-8, .col-span-4 { grid-column: span 12; }
+    }
+    @media (max-width: 640px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* KPI Strip */
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .kpi-icon {
+      width: 30px; height: 30px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-sec);
+    }
+    .kpi-value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main); line-height: 1.1; }
+    .kpi-meta { font-size: 12px; color: var(--text-muted); }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--text-sec); }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--text-main);
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .textarea { resize: vertical; min-height: 74px; }
+    .input-sm { padding: 6px 9px; font-size: 12px; }
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .input-icon-left {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none; display: flex;
+    }
+    .input-icon-wrap .input { padding-left: 34px; }
+    .input-icon-wrap .input-icon-right {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* Smart Autocomplete */
+    .ac-wrap { position: relative; width: 100%; }
+    .ac-dropdown {
+      position: absolute;
+      left: 0; right: 0; top: calc(100% + 4px);
+      z-index: 60;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .ac-dropdown.hidden { display: none; }
+    .ac-header {
+      padding: 6px 10px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .ac-item {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--bg-subtle);
+      background: transparent;
+      text-align: left;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.1s;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item.selected { background: var(--blue-soft); }
+    .ac-item-main { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .ac-item-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .ac-item-price {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .ac-mark { background: #fef08a; color: var(--text-main); border-radius: 2px; padding: 0 2px; }
+
+    /* Status Badges (strictly rectangular 6px badges, never capsules) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 2px; flex-shrink: 0; }
+    .badge-amber { background: var(--amber-soft); color: #92400e; border-color: var(--amber-border); }
+    .badge-amber .badge-dot { background: var(--amber); }
+    .badge-blue { background: var(--blue-soft); color: #1e40af; border-color: var(--blue-border); }
+    .badge-blue .badge-dot { background: var(--blue); }
+    .badge-purple { background: var(--purple-soft); color: #5b21b6; border-color: var(--purple-border); }
+    .badge-purple .badge-dot { background: var(--purple); }
+    .badge-emerald { background: var(--emerald-soft); color: #065f46; border-color: var(--emerald-border); }
+    .badge-emerald .badge-dot { background: var(--emerald); }
+    .badge-teal { background: var(--teal-soft); color: #115e59; border-color: var(--teal-border); }
+    .badge-teal .badge-dot { background: var(--teal); }
+    .badge-rose { background: var(--rose-soft); color: #991b1b; border-color: var(--rose-border); }
+    .badge-rose .badge-dot { background: var(--rose); }
+    .badge-slate { background: var(--bg-subtle); color: var(--text-sec); border-color: var(--border); }
+    .badge-slate .badge-dot { background: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    table.data-table th {
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--bg-subtle);
+      vertical-align: middle;
+    }
+    table.data-table tbody tr:hover { background: var(--bg-hover); }
+    table.data-table tbody tr:last-child td { border-bottom: none; }
+    .plate-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+    }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .seg-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .seg-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-sm { max-width: 480px; }
+    .modal-md { max-width: 680px; }
+    .modal-lg { max-width: 880px; }
+    .modal-xl { max-width: 1020px; }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-canvas);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Inline Confirm Strip & Alerts */
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .alert-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #78350f; }
+    .alert-rose { background: var(--rose-soft); border-color: var(--rose-border); color: #7f1d1d; }
+    .alert-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: #064e3b; }
+    .alert-blue { background: var(--blue-soft); border-color: var(--blue-border); color: #1e3a8a; }
+
+    /* Auth Screen */
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      background: var(--bg-canvas);
+    }
+    .auth-aside {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+    }
+    .auth-card { width: 100%; max-width: 360px; }
+    @media (max-width: 860px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-aside { display: none; }
+      .auth-panel { border-left: none; }
+    }
+
+    /* WhatsApp Chat Bubble Preview */
+    .wa-preview {
+      background: #e5ddd5;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .wa-bubble {
+      background: #dcf8c6;
+      color: #111827;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    /* Toasts */
+    #toast-root {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--text-main);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 380px;
+    }
+    .toast-success { background: #065f46; }
+    .toast-error { background: #991b1b; }
+
+    /* Print Styles (Native A4 PDF / Receipt) */
+    #print-area { display: none; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #fff !important; color: #000 !important; }
+      #app, #modal-root, #toast-root { display: none !important; }
+      #print-area { display: block !important; font-family: var(--font-sans); color: #0f172a; }
+      .print-doc { width: 100%; }
+      .print-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; }
+      .print-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+      .print-table th, .print-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+      .print-table th { background: #f1f5f9; font-weight: 700; }
+      .print-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+      .print-sign { margin-top: 38px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; text-align: center; font-size: 11px; color: #475569; }
+      .print-sign-line { border-top: 1px solid #475569; padding-top: 6px; }
+    }
+
+    /* Utility spacing */
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .text-xs { font-size: 11.5px; }
+    .text-sm { font-size: 13px; }
+    .text-muted { color: var(--text-muted); }
+    .text-sec { color: var(--text-sec); }
+    .text-right { text-align: right; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .w-full { width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <div id="print-area"></div>
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================
+    // 1. HELPERS & SECURITY SANITIZATION
+    // =========================================================
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function uid(prefix) {
+      return (prefix || 'id') + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function normalizeText(text) {
+      return String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    // =========================================================
+    // 2. STORAGE KEYS & SEED DATA
+    // =========================================================
+    var STORAGE_KEYS = {
+      SERVICE_ORDERS: 'autofix_service_orders_v1',
+      WORKSHOP_SETTINGS: 'autofix_workshop_settings_v1',
+      CURRENT_USER: 'autofix_current_user_v1',
+      LAST_OS_NUMBER: 'autofix_last_os_number_v1',
+      DRAFT_OS: 'autofix_draft_os_v1',
+      PRODUCTS: 'autofix_products_v1',
+      MOVEMENTS: 'autofix_stock_movements_v1',
+      SUGGESTIONS: 'autofix_dynamic_suggestions_v1'
+    };
+
+    var DEFAULT_WORKSHOP_SETTINGS = {
+      name: 'AutoFix Centro Automotivo & Mecânica Especializada',
+      tradeName: 'AutoFix Pro',
+      cnpj: '34.567.890/0001-12',
+      phone: '(11) 3456-7890',
+      whatsapp: '11987654321',
+      email: 'contato@autofixoficina.com.br',
+      address: 'Av. dos Bandeirantes, 1420 - Vila Olímpia',
+      city: 'São Paulo',
+      state: 'SP',
+      pixKey: '34.567.890/0001-12',
+      pixKeyType: 'CNPJ',
+      defaultWarrantyDays: 90,
+      termsAndConditions: 'Garantia legal de 90 (noventa) dias para serviços e peças aplicadas conforme Art. 26 do Código de Defesa do Consumidor. Não nos responsabilizamos por pertences de valor deixados no interior do veículo.'
+    };
+
+    var BLANK_WORKSHOP_SETTINGS = {
+      name: '',
+      tradeName: 'Minha Oficina',
+      cnpj: '',
+      phone: '',
+      whatsapp: '',
+      email: '',
+      address: '',
+      city: '',
+      state: '',
+      pixKey: '',
+      pixKeyType: 'CNPJ',
+      defaultWarrantyDays: 90,
+      termsAndConditions: 'Garantia de 90 dias para mão de obra conforme Código de Defesa do Consumidor.'
+    };
+
+    var DEMO_USERS = [
+      { id: 'u1', name: 'Carlos Mendes', email: 'carlos@autofix.com.br', role: 'admin' },
+      { id: 'u2', name: 'Marcos Silva (Mecânico Chefe)', email: 'marcos@autofix.com.br', role: 'mechanic' },
+      { id: 'u3', name: 'Juliana Castro (Recepção)', email: 'juliana@autofix.com.br', role: 'receptionist' }
+    ];
+
+    var PRODUCT_CATEGORIES = [
+      'Óleos & Lubrificantes',
+      'Filtros',
+      'Freios & Discos',
+      'Suspensão & Direção',
+      'Motor & Correias',
+      'Ignição & Injeção',
+      'Elétrica & Baterias',
+      'Arrefecimento & Climatização',
+      'Fluidos & Aditivos',
+      'Acessórios & Fixação'
+    ];
+
+    var PRODUCT_UNITS = ['un', 'L (Litro)', 'jogo', 'kit', 'par', 'metro'];
+
+    var INITIAL_PRODUCTS = [
+      {
+        id: 'prod-01', code: 'OIL-5W30-SYN', name: 'Óleo Sintético 5W30 1L Mobil Super',
+        category: 'Óleos & Lubrificantes', brand: 'Mobil', location: 'Prateleira A1', unit: 'L (Litro)',
+        costPrice: 32.5, salePrice: 58.0, currentStock: 34, minStock: 12,
+        supplier: 'Distribuidora São Paulo Lubrificantes',
+        notes: 'Compatível com motores flex modernos (Chevrolet, Ford, VW, Hyundai)',
+        createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 2 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-02', code: 'FIL-OIL-01', name: 'Filtro de Óleo Lubrificante PH5566',
+        category: 'Filtros', brand: 'Fram', location: 'Prateleira A2', unit: 'un',
+        costPrice: 19.8, salePrice: 42.0, currentStock: 8, minStock: 10,
+        supplier: 'Auto Peças Nacional', notes: 'Linha GM Onix, Prisma, Spin, Tracker 1.0/1.4',
+        createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 5 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-03', code: 'FIL-COMB-04', name: 'Filtro de Combustível KL583',
+        category: 'Filtros', brand: 'Mahle', location: 'Prateleira A2', unit: 'un',
+        costPrice: 18.0, salePrice: 38.0, currentStock: 15, minStock: 8,
+        supplier: 'Auto Peças Nacional', notes: 'Filtro de linha com engate rápido',
+        createdAt: new Date(Date.now() - 28 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 10 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-04', code: 'FIL-AR-02', name: 'Filtro de Ar do Motor ARL8830',
+        category: 'Filtros', brand: 'Tecfil', location: 'Prateleira A3', unit: 'un',
+        costPrice: 26.0, salePrice: 55.0, currentStock: 6, minStock: 6,
+        supplier: 'Distribuidora Tecfil SP', notes: 'Linha Fiat Firefly (Argo, Cronos, Mobi, Strada)',
+        createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 4 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-05', code: 'FIL-CAB-01', name: 'Filtro de Cabine / Ar-Condicionado com Carvão',
+        category: 'Filtros', brand: 'Bosch', location: 'Prateleira A3', unit: 'un',
+        costPrice: 24.5, salePrice: 48.0, currentStock: 2, minStock: 6,
+        supplier: 'Bosch Service Distribuição', notes: 'Proteção antibacteriana com carvão ativado',
+        createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 1 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-06', code: 'PST-FR-D1', name: 'Jogo de Pastilhas de Freio Dianteiro PD/1420',
+        category: 'Freios & Discos', brand: 'Fras-le', location: 'Gaveteiro F1', unit: 'jogo',
+        costPrice: 110.0, salePrice: 210.0, currentStock: 7, minStock: 5,
+        supplier: 'Freios & Cia Atacado', notes: 'Para Corolla 2015 a 2023 / Cerato',
+        createdAt: new Date(Date.now() - 40 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 3 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-07', code: 'DSC-FR-02', name: 'Par de Discos de Freio Dianteiros Ventilados BD4210',
+        category: 'Freios & Discos', brand: 'Fremax', location: 'Palete Freios 02', unit: 'par',
+        costPrice: 185.0, salePrice: 340.0, currentStock: 4, minStock: 3,
+        supplier: 'Freios & Cia Atacado', notes: 'Com tecnologia Stop and Go',
+        createdAt: new Date(Date.now() - 35 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 2 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-08', code: 'KIT-CD-09', name: 'Kit Correia Dentada sincronizadora + Tensor',
+        category: 'Motor & Correias', brand: 'Gates', location: 'Prateleira C1', unit: 'kit',
+        costPrice: 215.0, salePrice: 390.0, currentStock: 3, minStock: 4,
+        supplier: 'Gates Brasil Correias', notes: 'Linha VW EA111 / EA211 (Gol, Fox, Voyage, Saveiro)',
+        createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 6 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-09', code: 'VEL-IRID-4', name: 'Jogo de Velas de Ignição Laser Iridium (4 un)',
+        category: 'Ignição & Injeção', brand: 'NGK', location: 'Gaveteiro I3', unit: 'jogo',
+        costPrice: 138.0, salePrice: 240.0, currentStock: 8, minStock: 4,
+        supplier: 'NGK Spark Plugs Brasil', notes: 'Durabilidade até 100.000 km',
+        createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 4 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-10', code: 'FLD-DOT4', name: 'Fluido de Freio DOT 4 LV 500ml',
+        category: 'Fluidos & Aditivos', brand: 'Bosch', location: 'Prateleira B1', unit: 'un',
+        costPrice: 22.0, salePrice: 45.0, currentStock: 18, minStock: 8,
+        supplier: 'Bosch Service Distribuição', notes: 'Ponto de ebulição úmido elevado para sistemas com ABS/ESP',
+        createdAt: new Date(Date.now() - 15 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 2 * 86400000).toISOString()
+      },
+      {
+        id: 'prod-11', code: 'BAT-60AH', name: 'Bateria Automotiva 60Ah Livre de Manutenção',
+        category: 'Elétrica & Baterias', brand: 'Moura', location: 'Área de Baterias 01', unit: 'un',
+        costPrice: 320.0, salePrice: 490.0, currentStock: 0, minStock: 2,
+        supplier: 'Moura Distribuidor Regional', notes: 'Garantia de 24 meses de fábrica',
+        createdAt: new Date(Date.now() - 15 * 86400000).toISOString(),
+        updatedAt: new Date(Date.now() - 1 * 86400000).toISOString()
+      }
+    ];
+
+    var INITIAL_MOVEMENTS = [
+      {
+        id: 'mov-01', productId: 'prod-01', productName: 'Óleo Sintético 5W30 1L Mobil Super', productCode: 'OIL-5W30-SYN',
+        type: 'entry', quantity: 40, previousStock: 0, newStock: 40,
+        reason: 'Compra inicial de estoque - NF-e 1420', unitCost: 32.5, userName: 'Carlos Mendes',
+        date: new Date(Date.now() - 20 * 86400000).toISOString()
+      },
+      {
+        id: 'mov-02', productId: 'prod-01', productName: 'Óleo Sintético 5W30 1L Mobil Super', productCode: 'OIL-5W30-SYN',
+        type: 'exit', quantity: 6, previousStock: 40, newStock: 34,
+        reason: 'Aplicação na O.S. #1040 (Civic 2.0)', orderId: 'os-1001', userName: 'Marcos Silva',
+        date: new Date(Date.now() - 2 * 86400000).toISOString()
+      },
+      {
+        id: 'mov-03', productId: 'prod-02', productName: 'Filtro de Óleo Lubrificante PH5566', productCode: 'FIL-OIL-01',
+        type: 'entry', quantity: 12, previousStock: 0, newStock: 12,
+        reason: 'Reposição de estoque - Pedido Fornecedor #489', unitCost: 19.8, userName: 'Juliana Castro',
+        date: new Date(Date.now() - 15 * 86400000).toISOString()
+      },
+      {
+        id: 'mov-04', productId: 'prod-02', productName: 'Filtro de Óleo Lubrificante PH5566', productCode: 'FIL-OIL-01',
+        type: 'exit', quantity: 4, previousStock: 12, newStock: 8,
+        reason: 'Utilizado em troca de óleo na oficina', userName: 'Marcos Silva',
+        date: new Date(Date.now() - 5 * 86400000).toISOString()
+      },
+      {
+        id: 'mov-05', productId: 'prod-11', productName: 'Bateria Automotiva 60Ah Livre de Manutenção', productCode: 'BAT-60AH',
+        type: 'exit', quantity: 2, previousStock: 2, newStock: 0,
+        reason: 'Venda e substituição urgente no balcão', userName: 'Carlos Mendes',
+        date: new Date(Date.now() - 1 * 86400000).toISOString()
+      }
+    ];
+
+    var COMMON_SERVICES = [
+      { description: 'Troca de Óleo do Motor e Filtros', price: 90, mechanic: 'Marcos Silva' },
+      { description: 'Alinhamento 3D e Balanceamento das 4 Rodas', price: 160, mechanic: 'Marcos Silva' },
+      { description: 'Substituição de Pastilhas e Discos de Freio Dianteiro', price: 180, mechanic: 'Marcos Silva' },
+      { description: 'Troca da Correia Dentada e Tensor', price: 350, mechanic: 'Carlos Mendes' },
+      { description: 'Limpeza de Bicos Injetores e TBI', price: 220, mechanic: 'Marcos Silva' },
+      { description: 'Revisão do Sistema de Arrefecimento e Troca de Aditivo', price: 140, mechanic: 'Marcos Silva' },
+      { description: 'Diagnóstico Eletrônico com Scanner e Reset de Falhas', price: 150, mechanic: 'Carlos Mendes' },
+      { description: 'Troca de Amortecedores Dianteiros e Batentes', price: 280, mechanic: 'Marcos Silva' },
+      { description: 'Substituição da Embreagem (Platô, Disco e Rolamento)', price: 550, mechanic: 'Carlos Mendes' },
+      { description: 'Higienização do Ar-Condicionado com Ozônio', price: 110, mechanic: 'Juliana Castro' },
+      { description: 'Revisão Geral Preventiva (50 itens)', price: 400, mechanic: 'Carlos Mendes' }
+    ];
+
+    var INITIAL_SERVICE_ORDERS = [
+      {
+        id: 'os-1001', osNumber: 1042,
+        createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
+        updatedAt: new Date(Date.now() - 1 * 3600000).toISOString(),
+        entryDate: todayISO(),
+        expectedDeliveryDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+        status: 'em_andamento',
+        client: { name: 'Eduardo Silveira Ramos' },
+        vehicle: { carName: 'Honda Civic 2.0', plate: 'BRA2E19', km: 48500 },
+        serviceNotes: 'Revisão do sistema de freios, troca de óleo e alinhamento/balanceamento.',
+        mechanicResponsible: 'Marcos Silva',
+        laborItems: [
+          { id: 'l1', description: 'Revisão e Manutenção do Sistema de Freios com Sangria', mechanic: 'Marcos Silva', price: 220 },
+          { id: 'l2', description: 'Troca de Óleo do Motor e Filtros + Checklist Geral', mechanic: 'Marcos Silva', price: 90 },
+          { id: 'l3', description: 'Alinhamento 3D e Balanceamento das Rodas', mechanic: 'Carlos Mendes', price: 160 }
+        ],
+        totalLabor: 470, totalParts: 0, discountType: 'fixed', discountValue: 50, calculatedDiscount: 50, totalAmount: 420,
+        paymentMethod: 'pix', paymentStatus: 'pendente'
+      },
+      {
+        id: 'os-1002', osNumber: 1041,
+        createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
+        updatedAt: new Date(Date.now() - 4 * 3600000).toISOString(),
+        entryDate: new Date(Date.now() - 24 * 3600000).toISOString().split('T')[0],
+        expectedDeliveryDate: todayISO(),
+        status: 'em_andamento',
+        client: { name: 'Mariana Azevedo Costa' },
+        vehicle: { carName: 'Chevrolet Tracker Turbo', plate: 'RKS8H34', km: 32400 },
+        serviceNotes: 'Diagnóstico computadorizado de injeção, limpeza de bicos e troca de velas.',
+        mechanicResponsible: 'Carlos Mendes',
+        laborItems: [
+          { id: 'l1', description: 'Diagnóstico Computadorizado com Scanner e Teste Osciloscópio', mechanic: 'Carlos Mendes', price: 180 },
+          { id: 'l2', description: 'Substituição das Velas de Ignição e Limpeza de TBI', mechanic: 'Carlos Mendes', price: 190 }
+        ],
+        totalLabor: 370, totalParts: 0, discountType: 'percent', discountValue: 5, calculatedDiscount: 18.5, totalAmount: 351.5,
+        paymentMethod: 'cartao_credito', paymentStatus: 'pendente'
+      },
+      {
+        id: 'os-1003', osNumber: 1040,
+        createdAt: new Date(Date.now() - 48 * 3600000).toISOString(),
+        updatedAt: new Date(Date.now() - 12 * 3600000).toISOString(),
+        entryDate: new Date(Date.now() - 48 * 3600000).toISOString().split('T')[0],
+        completionDate: new Date(Date.now() - 12 * 3600000).toISOString().split('T')[0],
+        status: 'concluido',
+        client: { name: 'Roberto Guimarães Neto' },
+        vehicle: { carName: 'Toyota Hilux 4x4', plate: 'FXT4J90', km: 98000 },
+        serviceNotes: 'Revisão geral: troca de correia dentada, bomba d água e arrefecimento.',
+        mechanicResponsible: 'Marcos Silva',
+        laborItems: [
+          { id: 'l1', description: 'Troca do Kit de Correia Dentada e Bomba d Água', mechanic: 'Carlos Mendes', price: 650 },
+          { id: 'l2', description: 'Troca de Óleo do Motor e Todos os Filtros', mechanic: 'Marcos Silva', price: 120 },
+          { id: 'l3', description: 'Limpeza e Sangria do Sistema de Arrefecimento', mechanic: 'Marcos Silva', price: 150 },
+          { id: 'l4', description: 'Revisão de Freios e Suspensão Completa', mechanic: 'Marcos Silva', price: 220 }
+        ],
+        totalLabor: 1140, totalParts: 0, discountType: 'fixed', discountValue: 100, calculatedDiscount: 100, totalAmount: 1040,
+        paymentMethod: 'pix', paymentStatus: 'pago'
+      },
+      {
+        id: 'os-1004', osNumber: 1039,
+        createdAt: new Date(Date.now() - 72 * 3600000).toISOString(),
+        updatedAt: new Date(Date.now() - 36 * 3600000).toISOString(),
+        entryDate: new Date(Date.now() - 72 * 3600000).toISOString().split('T')[0],
+        expectedDeliveryDate: todayISO(),
+        status: 'pendente',
+        client: { name: 'Camila Fernandes Lopes' },
+        vehicle: { carName: 'Volkswagen Polo TSI', plate: 'POK9A81', km: 19800 },
+        serviceNotes: 'Inspeção de barulho na suspensão dianteira e alinhamento.',
+        mechanicResponsible: 'Marcos Silva',
+        laborItems: [
+          { id: 'l1', description: 'Inspeção e Troca das Bieletas e Buchas da Barra', mechanic: 'Marcos Silva', price: 160 },
+          { id: 'l2', description: 'Alinhamento da Direção Dianteira', mechanic: 'Marcos Silva', price: 90 }
+        ],
+        totalLabor: 250, totalParts: 0, discountType: 'fixed', discountValue: 0, calculatedDiscount: 0, totalAmount: 250,
+        paymentMethod: 'pix', paymentStatus: 'pendente'
+      },
+      {
+        id: 'os-1005', osNumber: 1038,
+        createdAt: new Date(Date.now() - 96 * 3600000).toISOString(),
+        updatedAt: new Date(Date.now() - 48 * 3600000).toISOString(),
+        entryDate: new Date(Date.now() - 96 * 3600000).toISOString().split('T')[0],
+        completionDate: new Date(Date.now() - 48 * 3600000).toISOString().split('T')[0],
+        status: 'entregue',
+        client: { name: 'Fernando Alcântara Rocha' },
+        vehicle: { carName: 'Jeep Compass Turbo', plate: 'CMP7G42', km: 41200 },
+        serviceNotes: 'Higienização do ar-condicionado com ozônio e recarga de gás.',
+        mechanicResponsible: 'Juliana Castro',
+        laborItems: [
+          { id: 'l1', description: 'Higienização Completa dos Dutos com Gerador de Ozônio', mechanic: 'Juliana Castro', price: 110 },
+          { id: 'l2', description: 'Reciclagem e Recarga do Sistema de Climatização', mechanic: 'Marcos Silva', price: 140 }
+        ],
+        totalLabor: 250, totalParts: 0, discountType: 'fixed', discountValue: 15, calculatedDiscount: 15, totalAmount: 235,
+        paymentMethod: 'cartao_debito', paymentStatus: 'pago'
+      }
+    ];
+
+    var DEFAULT_SUGGESTIONS = [
+      { id: 'mec-1', category: 'mechanics', text: 'Marcos Silva', usageCount: 15, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'mec-2', category: 'mechanics', text: 'Carlos Mendes', usageCount: 12, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'mec-3', category: 'mechanics', text: 'André Santos', usageCount: 8, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'mec-4', category: 'mechanics', text: 'Lucas Ferreira', usageCount: 5, lastUsedAt: '2026-10-28T00:00:00.000Z' },
+
+      { id: 'srv-1', category: 'services', text: 'Revisão Geral e Diagnóstico Computadorizado', extraValue: 150, usageCount: 20, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'srv-2', category: 'services', text: 'Troca de Óleo do Motor e Filtros', extraValue: 90, usageCount: 25, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'srv-3', category: 'services', text: 'Substituição das Pastilhas e Discos de Freio', extraValue: 180, usageCount: 18, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'srv-4', category: 'services', text: 'Alinhamento 3D e Balanceamento das 4 Rodas', extraValue: 160, usageCount: 22, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'srv-5', category: 'services', text: 'Limpeza e Equalização de Bicos Injetores', extraValue: 220, usageCount: 14, lastUsedAt: '2026-10-28T00:00:00.000Z' },
+      { id: 'srv-6', category: 'services', text: 'Troca do Kit de Correia Dentada e Tensor', extraValue: 350, usageCount: 9, lastUsedAt: '2026-10-27T00:00:00.000Z' },
+      { id: 'srv-7', category: 'services', text: 'Higienização e Carga de Gás do Ar Condicionado', extraValue: 180, usageCount: 11, lastUsedAt: '2026-10-26T00:00:00.000Z' },
+      { id: 'srv-8', category: 'services', text: 'Substituição de Amortecedores e Batentes Dianteiros', extraValue: 280, usageCount: 7, lastUsedAt: '2026-10-25T00:00:00.000Z' },
+
+      { id: 'veh-1', category: 'vehicles', text: 'Chevrolet Onix 1.0 Flex', secondaryText: 'Chevrolet', usageCount: 19, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'veh-2', category: 'vehicles', text: 'Hyundai HB20 1.0 Sense', secondaryText: 'Hyundai', usageCount: 16, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'veh-3', category: 'vehicles', text: 'Fiat Strada 1.3 Firefly', secondaryText: 'Fiat', usageCount: 14, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'veh-4', category: 'vehicles', text: 'Volkswagen Gol 1.6 MSI', secondaryText: 'Volkswagen', usageCount: 15, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'veh-5', category: 'vehicles', text: 'Toyota Corolla 2.0 Altis', secondaryText: 'Toyota', usageCount: 12, lastUsedAt: '2026-10-28T00:00:00.000Z' },
+      { id: 'veh-6', category: 'vehicles', text: 'Honda Civic 2.0 EXL', secondaryText: 'Honda', usageCount: 10, lastUsedAt: '2026-10-27T00:00:00.000Z' },
+      { id: 'veh-7', category: 'vehicles', text: 'Jeep Renegade 1.3 Turbo', secondaryText: 'Jeep', usageCount: 9, lastUsedAt: '2026-10-26T00:00:00.000Z' },
+      { id: 'veh-8', category: 'vehicles', text: 'Ford Ka 1.0 Ti-VCT', secondaryText: 'Ford', usageCount: 8, lastUsedAt: '2026-10-25T00:00:00.000Z' },
+
+      { id: 'prt-1', category: 'parts', text: 'Óleo Sintético 5W30 1L', secondaryText: 'Mobil / Castrol', extraValue: 58, usageCount: 28, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'prt-2', category: 'parts', text: 'Filtro de Óleo do Motor', secondaryText: 'Tecfil / Fram', extraValue: 42, usageCount: 26, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'prt-3', category: 'parts', text: 'Jogo de Pastilhas de Freio Dianteiro', secondaryText: 'Fras-le / Cobreq', extraValue: 210, usageCount: 19, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'prt-4', category: 'parts', text: 'Filtro de Combustível Flex', secondaryText: 'Mahle / Bosch', extraValue: 38, usageCount: 17, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'prt-5', category: 'parts', text: 'Filtro de Cabine (Ar Condicionado)', secondaryText: 'Bosch', extraValue: 48, usageCount: 15, lastUsedAt: '2026-10-28T00:00:00.000Z' },
+      { id: 'prt-6', category: 'parts', text: 'Fluido de Freio DOT 4 500ml', secondaryText: 'Bosch / Varga', extraValue: 45, usageCount: 14, lastUsedAt: '2026-10-27T00:00:00.000Z' },
+      { id: 'prt-7', category: 'parts', text: 'Jogo de Velas de Ignição Iridium (4 un)', secondaryText: 'NGK', extraValue: 240, usageCount: 11, lastUsedAt: '2026-10-26T00:00:00.000Z' },
+      { id: 'prt-8', category: 'parts', text: 'Kit Correia Dentada + Tensor', secondaryText: 'Gates', extraValue: 390, usageCount: 9, lastUsedAt: '2026-10-25T00:00:00.000Z' },
+
+      { id: 'cli-1', category: 'clients', text: 'Eduardo Silveira Ramos', secondaryText: '(11) 98765-4321', usageCount: 8, lastUsedAt: '2026-10-30T00:00:00.000Z' },
+      { id: 'cli-2', category: 'clients', text: 'Mariana Azevedo Costa', secondaryText: '(11) 99123-4567', usageCount: 6, lastUsedAt: '2026-10-29T00:00:00.000Z' },
+      { id: 'cli-3', category: 'clients', text: 'Roberto Guimarães Neto', secondaryText: '(11) 99812-3344', usageCount: 10, lastUsedAt: '2026-10-28T00:00:00.000Z' },
+      { id: 'cli-4', category: 'clients', text: 'Camila Fernandes Lopes', secondaryText: '(11) 97654-3210', usageCount: 5, lastUsedAt: '2026-10-27T00:00:00.000Z' }
+    ];
+
+    // =========================================================
+    // 3. FORMATTERS & WHATSAPP MESSAGE BUILDER
+    // =========================================================
+    function formatCurrency(value) {
+      var num = typeof value === 'number' ? value : parseFloat(String(value || '0').replace(',', '.'));
+      if (isNaN(num)) return 'R$ 0,00';
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(num);
+    }
+
+    function formatNumber(value) {
+      var num = typeof value === 'number' ? value : parseFloat(String(value || '0'));
+      if (isNaN(num)) return '0';
+      return new Intl.NumberFormat('pt-BR').format(num);
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return '-';
+      try {
+        var parts = String(dateString).split('T')[0].split('-');
+        if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0];
+        return new Date(dateString).toLocaleDateString('pt-BR');
+      } catch (e) {
+        return String(dateString);
+      }
+    }
+
+    function formatDateTime(isoString) {
+      if (!isoString) return '-';
+      try {
+        return new Date(isoString).toLocaleString('pt-BR', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) {
+        return String(isoString);
+      }
+    }
+
+    function formatPlate(plate) {
+      var clean = String(plate || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (clean.length === 7 && /^[A-Z]{3}[0-9]{4}$/.test(clean)) {
+        return clean.slice(0, 3) + '-' + clean.slice(3);
+      }
+      return clean || String(plate || '').toUpperCase();
+    }
+
+    function formatPhone(phone) {
+      var digits = String(phone || '').replace(/\D/g, '');
+      if (digits.length === 11) return '(' + digits.slice(0, 2) + ') ' + digits.slice(2, 7) + '-' + digits.slice(7);
+      if (digits.length === 10) return '(' + digits.slice(0, 2) + ') ' + digits.slice(2, 6) + '-' + digits.slice(6);
+      return phone || '';
+    }
+
+    function cleanPhoneForWhatsApp(phone) {
+      var digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length === 10 || digits.length === 11) digits = '55' + digits;
+      return digits;
+    }
+
+    function getStatusBadgeInfo(status) {
+      switch (status) {
+        case 'pendente': return { label: 'Pendente / Orçamento', badgeClass: 'badge-amber' };
+        case 'em_andamento': return { label: 'Em Andamento', badgeClass: 'badge-blue' };
+        case 'aguardando_pecas': return { label: 'Aguardando Peças', badgeClass: 'badge-purple' };
+        case 'concluido': return { label: 'Serviço Concluído', badgeClass: 'badge-emerald' };
+        case 'entregue': return { label: 'Veículo Entregue', badgeClass: 'badge-teal' };
+        case 'cancelado': return { label: 'Cancelada', badgeClass: 'badge-rose' };
+        default: return { label: status || 'Pendente', badgeClass: 'badge-slate' };
+      }
+    }
+
+    function getPaymentLabel(method) {
+      switch (method) {
+        case 'pix': return 'PIX';
+        case 'dinheiro': return 'Dinheiro';
+        case 'cartao_credito': return 'Cartão Crédito';
+        case 'cartao_debito': return 'Cartão Débito';
+        case 'transferencia': return 'Transferência';
+        case 'boleto': return 'Boleto';
+        default: return method || '-';
+      }
+    }
+
+    function generateWhatsAppMessage(os, settings, type) {
+      type = type || 'orcamento';
+      var clientFirstName = (os.client && os.client.name ? os.client.name.split(' ')[0] : '') || 'Cliente';
+      var publicLink = window.location.origin + window.location.pathname + '?view_os=' + encodeURIComponent(os.id);
+
+      var headerTitle = '🛠️ *ORÇAMENTO DE SERVIÇO - O.S. #' + os.osNumber + '*';
+      var introMessage = 'Olá, *' + clientFirstName + '*! Segue o detalhamento do orçamento para o seu veículo:';
+
+      if (type === 'conclusao') {
+        headerTitle = '✅ *SERVIÇO CONCLUÍDO - O.S. #' + os.osNumber + '*';
+        introMessage = 'Olá, *' + clientFirstName + '*! Informamos que o serviço no seu veículo foi *finalizado com sucesso* e ele já está pronto para retirada!';
+      } else if (type === 'cobranca') {
+        headerTitle = '💳 *DETALHES DE PAGAMENTO - O.S. #' + os.osNumber + '*';
+        introMessage = 'Olá, *' + clientFirstName + '*! Segue o resumo financeiro e a chave PIX da nossa oficina:';
+      }
+
+      var vehicleLine = '🚗 *Veículo:* ' + (os.vehicle.carName || '-') + '\n🏷️ *Placa:* ' + formatPlate(os.vehicle.plate) +
+        (os.vehicle.km ? ' | ⏱️ *KM:* ' + formatNumber(os.vehicle.km) + ' km' : '') +
+        '\n📅 *Entrada:* ' + formatDate(os.entryDate);
+
+      var laborSection = '\n🔧 *MÃO DE OBRA & SERVIÇOS (' + formatCurrency(os.totalLabor) + '):*';
+      if (os.laborItems && os.laborItems.length > 0) {
+        os.laborItems.forEach(function (l) {
+          laborSection += '\n • ' + l.description + ' - _' + formatCurrency(l.price) + '_';
+        });
+      } else {
+        laborSection += '\n • Não especificado';
+      }
+
+      var totalsSection = '\n━━━━━━━━━━━━━━━━━━━━━━\n💰 *Total Mão de Obra:* ' + formatCurrency(os.totalLabor);
+      if (os.calculatedDiscount > 0) {
+        totalsSection += '\n🏷️ *Desconto:* -' + formatCurrency(os.calculatedDiscount);
+      }
+      totalsSection += '\n⭐ *VALOR TOTAL: ' + formatCurrency(os.totalAmount) + '*';
+
+      var pixSection = '';
+      if (settings.pixKey) {
+        pixSection = '\n\n🔑 *Chave PIX (' + (settings.pixKeyType || 'PIX') + '):*\n`' + settings.pixKey + '`\n_Favorecido: ' + (settings.name || settings.tradeName || 'Oficina') + '_';
+      }
+
+      var footer = '\n\n📄 *Acesse sua Ordem de Serviço Online:*\n' + publicLink +
+        '\n\nQualquer dúvida, estamos à disposição!\n🏢 *' + (settings.tradeName || settings.name || 'Oficina') + '*\n📞 ' + (settings.phone || settings.whatsapp || '');
+
+      return headerTitle + '\n' + introMessage + '\n\n' + vehicleLine + '\n' + laborSection + '\n' + totalsSection + pixSection + footer;
+    }
+
+    // =========================================================
+    // 4. LOCALSTORAGE DATABASE & SUGGESTION STORE
+    // =========================================================
+    var DB = {
+      getOrders: function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.SERVICE_ORDERS);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEYS.SERVICE_ORDERS, JSON.stringify(INITIAL_SERVICE_ORDERS));
+            return INITIAL_SERVICE_ORDERS.slice();
+          }
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : INITIAL_SERVICE_ORDERS.slice();
+        } catch (e) {
+          return INITIAL_SERVICE_ORDERS.slice();
+        }
+      },
+      saveOrders: function (orders) {
+        localStorage.setItem(STORAGE_KEYS.SERVICE_ORDERS, JSON.stringify(orders));
+      },
+      getWorkshopSettings: function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.WORKSHOP_SETTINGS);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEYS.WORKSHOP_SETTINGS, JSON.stringify(DEFAULT_WORKSHOP_SETTINGS));
+            return Object.assign({}, DEFAULT_WORKSHOP_SETTINGS);
+          }
+          return Object.assign({}, DEFAULT_WORKSHOP_SETTINGS, JSON.parse(raw));
+        } catch (e) {
+          return Object.assign({}, DEFAULT_WORKSHOP_SETTINGS);
+        }
+      },
+      saveWorkshopSettings: function (settings) {
+        localStorage.setItem(STORAGE_KEYS.WORKSHOP_SETTINGS, JSON.stringify(settings));
+      },
+      getCurrentUser: function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+          return raw ? JSON.parse(raw) : DEMO_USERS[0];
+        } catch (e) {
+          return DEMO_USERS[0];
+        }
+      },
+      saveCurrentUser: function (user) {
+        if (user) localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+        else localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      },
+      getNextOSNumber: function (orders) {
+        if (!orders || orders.length === 0) return 1001;
+        var maxNum = orders.reduce(function (m, o) { return Math.max(m, o.osNumber || 1000); }, 1000);
+        return maxNum + 1;
+      },
+      getDraftOS: function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.DRAFT_OS);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      },
+      saveDraftOS: function (draft) {
+        if (draft) localStorage.setItem(STORAGE_KEYS.DRAFT_OS, JSON.stringify(draft));
+        else localStorage.removeItem(STORAGE_KEYS.DRAFT_OS);
+      },
+      getProducts: function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
+            return INITIAL_PRODUCTS.slice();
+          }
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : INITIAL_PRODUCTS.slice();
+        } catch (e) {
+          return INITIAL_PRODUCTS.slice();
+        }
+      },
+      saveProducts: function (products) {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+      },
+      saveOrUpdateProduct: function (product) {
+        var products = DB.getProducts();
+        var exists = products.some(function (p) { return p.id === product.id; });
+        var now = new Date().toISOString();
+        var updated;
+        if (exists) {
+          updated = products.map(function (p) { return p.id === product.id ? Object.assign({}, product, { updatedAt: now }) : p; });
+        } else {
+          var created = Object.assign({}, product, {
+            id: product.id || uid('prod'),
+            createdAt: product.createdAt || now,
+            updatedAt: now
+          });
+          updated = [created].concat(products);
+        }
+        DB.saveProducts(updated);
+        return updated;
+      },
+      deleteProduct: function (productId) {
+        var updated = DB.getProducts().filter(function (p) { return p.id !== productId; });
+        DB.saveProducts(updated);
+        return updated;
+      },
+      getMovements: function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.MOVEMENTS);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEYS.MOVEMENTS, JSON.stringify(INITIAL_MOVEMENTS));
+            return INITIAL_MOVEMENTS.slice();
+          }
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : INITIAL_MOVEMENTS.slice();
+        } catch (e) {
+          return INITIAL_MOVEMENTS.slice();
+        }
+      },
+      saveMovements: function (movements) {
+        localStorage.setItem(STORAGE_KEYS.MOVEMENTS, JSON.stringify(movements));
+      },
+      recordStockMovement: function (params) {
+        var products = DB.getProducts();
+        var movements = DB.getMovements();
+        var product = products.find(function (p) { return p.id === params.productId; });
+        if (!product) throw new Error('Produto não encontrado.');
+        var prev = product.currentStock || 0;
+        var next = prev;
+        if (params.type === 'entry') next = prev + Math.abs(params.quantity);
+        else if (params.type === 'exit') next = Math.max(0, prev - Math.abs(params.quantity));
+        else if (params.type === 'adjustment') next = Math.max(0, params.quantity);
+        var now = new Date().toISOString();
+        var mov = {
+          id: uid('mov'),
+          productId: product.id,
+          productName: product.name,
+          productCode: product.code,
+          type: params.type,
+          quantity: params.quantity,
+          previousStock: prev,
+          newStock: next,
+          reason: params.reason || (params.type === 'entry' ? 'Entrada manual' : params.type === 'exit' ? 'Saída manual' : 'Ajuste de inventário'),
+          orderId: params.orderId || undefined,
+          unitCost: params.unitCost != null ? params.unitCost : product.costPrice,
+          userName: params.userName || 'Sistema',
+          date: now
+        };
+        var updatedProduct = Object.assign({}, product, {
+          currentStock: next,
+          costPrice: params.type === 'entry' && params.unitCost > 0 ? params.unitCost : product.costPrice,
+          updatedAt: now
+        });
+        var updatedProducts = products.map(function (p) { return p.id === product.id ? updatedProduct : p; });
+        var updatedMovements = [mov].concat(movements);
+        DB.saveProducts(updatedProducts);
+        DB.saveMovements(updatedMovements);
+        return { products: updatedProducts, movements: updatedMovements, updatedProduct: updatedProduct, movement: mov };
+      },
+      computeInventoryStats: function (products) {
+        var totalUnits = 0, totalCostValue = 0, totalSaleValue = 0, lowStockCount = 0, outOfStockCount = 0, healthyCount = 0;
+        products.forEach(function (p) {
+          var qty = Math.max(0, p.currentStock || 0);
+          totalUnits += qty;
+          totalCostValue += qty * (p.costPrice || 0);
+          totalSaleValue += qty * (p.salePrice || 0);
+          if (qty <= 0) outOfStockCount++;
+          else if (qty <= (p.minStock || 0)) lowStockCount++;
+          else healthyCount++;
+        });
+        return {
+          totalSkus: products.length,
+          totalUnits: totalUnits,
+          totalCostValue: totalCostValue,
+          totalSaleValue: totalSaleValue,
+          potentialProfit: Math.max(0, totalSaleValue - totalCostValue),
+          lowStockCount: lowStockCount,
+          outOfStockCount: outOfStockCount,
+          healthyCount: healthyCount
+        };
+      },
+      exportFullDatabase: function (orders, settings) {
+        return {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          products: DB.getProducts(),
+          movements: DB.getMovements(),
+          orders: orders,
+          workshopSettings: settings,
+          suggestions: SuggestionStore.getAll()
+        };
+      },
+      downloadBackup: function (orders, settings) {
+        var data = DB.exportFullDatabase(orders, settings);
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'autofix_backup_' + todayISO() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      },
+      importBackup: function (jsonStr) {
+        try {
+          var data = JSON.parse(jsonStr);
+          if (!data || typeof data !== 'object') return { success: false, message: 'Arquivo de backup inválido.' };
+          if (Array.isArray(data.products)) DB.saveProducts(data.products);
+          if (Array.isArray(data.movements)) DB.saveMovements(data.movements);
+          if (Array.isArray(data.orders)) DB.saveOrders(data.orders);
+          if (data.workshopSettings) DB.saveWorkshopSettings(data.workshopSettings);
+          if (Array.isArray(data.suggestions)) SuggestionStore.saveAll(data.suggestions);
+          return { success: true, message: 'Banco de dados restaurado com sucesso!', backup: data };
+        } catch (err) {
+          return { success: false, message: 'Erro ao processar arquivo: ' + (err.message || String(err)) };
+        }
+      },
+      wipeAllToBlank: function () {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify([]));
+        localStorage.setItem(STORAGE_KEYS.MOVEMENTS, JSON.stringify([]));
+        localStorage.setItem(STORAGE_KEYS.SERVICE_ORDERS, JSON.stringify([]));
+        localStorage.removeItem(STORAGE_KEYS.DRAFT_OS);
+        localStorage.removeItem(STORAGE_KEYS.LAST_OS_NUMBER);
+        SuggestionStore.saveAll([]);
+        localStorage.setItem(STORAGE_KEYS.WORKSHOP_SETTINGS, JSON.stringify(BLANK_WORKSHOP_SETTINGS));
+        return Object.assign({}, BLANK_WORKSHOP_SETTINGS);
+      }
+    };
+
+    var SuggestionStore = {
+      getAll: function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEYS.SUGGESTIONS);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEYS.SUGGESTIONS, JSON.stringify(DEFAULT_SUGGESTIONS));
+            return DEFAULT_SUGGESTIONS.slice();
+          }
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : DEFAULT_SUGGESTIONS.slice();
+        } catch (e) {
+          return DEFAULT_SUGGESTIONS.slice();
+        }
+      },
+      saveAll: function (items) {
+        localStorage.setItem(STORAGE_KEYS.SUGGESTIONS, JSON.stringify(items));
+      },
+      getByCategory: function (category) {
+        return SuggestionStore.getAll()
+          .filter(function (i) { return i.category === category; })
+          .sort(function (a, b) {
+            if (b.usageCount !== a.usageCount) return b.usageCount - a.usageCount;
+            return new Date(b.lastUsedAt).getTime() - new Date(a.lastUsedAt).getTime();
+          });
+      },
+      query: function (category, q, limit) {
+        limit = limit || 8;
+        var list = SuggestionStore.getByCategory(category);
+        var nq = normalizeText(q);
+        if (!nq) return list.slice(0, limit);
+        return list.filter(function (item) {
+          return normalizeText(item.text).indexOf(nq) !== -1 ||
+            (item.secondaryText && normalizeText(item.secondaryText).indexOf(nq) !== -1);
+        }).slice(0, limit);
+      },
+      learn: function (category, text, extra) {
+        var trimmed = String(text || '').trim();
+        if (!trimmed || trimmed.length < 2) return SuggestionStore.getAll();
+        var all = SuggestionStore.getAll();
+        var normNew = normalizeText(trimmed);
+        var idx = all.findIndex(function (i) { return i.category === category && normalizeText(i.text) === normNew; });
+        var now = new Date().toISOString();
+        if (idx >= 0) {
+          var cur = all[idx];
+          all[idx] = Object.assign({}, cur, {
+            usageCount: (cur.usageCount || 0) + 1,
+            lastUsedAt: now,
+            secondaryText: (extra && extra.secondaryText && extra.secondaryText.trim()) || cur.secondaryText,
+            extraValue: (extra && extra.extraValue > 0) ? extra.extraValue : cur.extraValue
+          });
+        } else {
+          all.unshift({
+            id: uid('sug'),
+            category: category,
+            text: trimmed,
+            secondaryText: (extra && extra.secondaryText && extra.secondaryText.trim()) || undefined,
+            extraValue: (extra && extra.extraValue > 0) ? extra.extraValue : undefined,
+            usageCount: 1,
+            lastUsedAt: now
+          });
+        }
+        SuggestionStore.saveAll(all);
+        return all;
+      },
+      remove: function (id) {
+        var updated = SuggestionStore.getAll().filter(function (i) { return i.id !== id; });
+        SuggestionStore.saveAll(updated);
+        return updated;
+      },
+      clearCategory: function (cat) {
+        var updated = SuggestionStore.getAll().filter(function (i) { return i.category !== cat; });
+        SuggestionStore.saveAll(updated);
+        return updated;
+      },
+      resetDefaults: function () {
+        SuggestionStore.saveAll(DEFAULT_SUGGESTIONS);
+        return DEFAULT_SUGGESTIONS.slice();
+      }
+    };
+
+    function highlightMatchHtml(text, query) {
+      var safeText = escapeHtml(text);
+      var q = String(query || '').trim();
+      if (!q) return safeText;
+      var regex = new RegExp('(' + escapeRegExp(escapeHtml(q)) + ')', 'gi');
+      return safeText.replace(regex, '<mark class="ac-mark">$1</mark>');
+    }
+
+    // =========================================================
+    // 5. ICONS, TOASTS & STATE
+    // =========================================================
+    function icon(name, size) {
+      size = size || 16;
+      var s = 'width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"';
+      switch (name) {
+        case 'wrench': return '<svg ' + s + '><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+        case 'dashboard': return '<svg ' + s + '><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>';
+        case 'plus': return '<svg ' + s + '><path d="M12 5v14M5 12h14"/></svg>';
+        case 'list': return '<svg ' + s + '><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+        case 'package': return '<svg ' + s + '><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>';
+        case 'settings': return '<svg ' + s + '><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+        case 'logout': return '<svg ' + s + '><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+        case 'search': return '<svg ' + s + '><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+        case 'printer': return '<svg ' + s + '><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+        case 'download': return '<svg ' + s + '><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        case 'upload': return '<svg ' + s + '><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+        case 'whatsapp': return '<svg ' + s + '><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+        case 'eye': return '<svg ' + s + '><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        case 'edit': return '<svg ' + s + '><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+        case 'copy': return '<svg ' + s + '><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        case 'trash': return '<svg ' + s + '><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+        case 'check': return '<svg ' + s + '><polyline points="20 6 9 17 4 12"/></svg>';
+        case 'x': return '<svg ' + s + '><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        case 'car': return '<svg ' + s + '><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>';
+        case 'user': return '<svg ' + s + '><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+        case 'sparkles': return '<svg ' + s + '><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>';
+        case 'alert': return '<svg ' + s + '><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+        case 'history': return '<svg ' + s + '><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>';
+        case 'arrowUp': return '<svg ' + s + '><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
+        case 'arrowDown': return '<svg ' + s + '><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
+        case 'save': return '<svg ' + s + '><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
+        case 'database': return '<svg ' + s + '><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>';
+        case 'refresh': return '<svg ' + s + '><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+        case 'arrowLeft': return '<svg ' + s + '><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+        case 'dollar': return '<svg ' + s + '><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+        case 'qr': return '<svg ' + s + '><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 20h3"/></svg>';
+        default: return '';
+      }
+    }
+
+    function showToast(message, type) {
+      var root = document.getElementById('toast-root');
+      if (!root) return;
+      var el = document.createElement('div');
+      el.className = 'toast ' + (type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : '');
+      el.textContent = message;
+      root.appendChild(el);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 3200);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast(label || 'Copiado com sucesso!', 'success');
+        }).catch(function () {
+          fallbackCopy(text, label);
+        });
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label || 'Copiado!', 'success'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Application State
+    var state = {
+      currentUser: DB.getCurrentUser(),
+      orders: DB.getOrders(),
+      products: DB.getProducts(),
+      movements: DB.getMovements(),
+      settings: DB.getWorkshopSettings(),
+      activeTab: 'dashboard', // 'dashboard' | 'new_os' | 'orders' | 'inventory'
+      editingOrder: null,
+      orderFilter: { search: '', status: 'all', payment: 'all', confirmDeleteId: null },
+      invFilter: { search: '', category: 'all', stockStatus: 'all', confirmDeleteId: null },
+      modal: null, // { type: 'whatsapp'|'client'|'settings'|'product'|'movement'|'history'|'backup', ... }
+      formDraft: null,
+      osAutosaveTimer: null
+    };
+
+    // =========================================================
+    // 6. NATIVE CSV EXPORT & PRINT PDF
+    // =========================================================
+    function downloadCSV(filename, headers, rows) {
+      var csvRows = [headers.join(';')];
+      rows.forEach(function (row) {
+        var line = row.map(function (cell) {
+          var s = String(cell == null ? '' : cell).replace(/"/g, '""');
+          return '"' + s + '"';
+        }).join(';');
+        csvRows.push(line);
+      });
+      var blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV exportada com sucesso!', 'success');
+    }
+
+    function exportOrdersToCSV(orders) {
+      var headers = ['O.S.', 'Entrada', 'Previsão', 'Status', 'Cliente', 'Telefone', 'Veículo', 'Placa', 'KM', 'Mecânico', 'Mão de Obra', 'Desconto', 'Total', 'Pagamento', 'Status Pagamento'];
+      var rows = orders.map(function (o) {
+        return [
+          '#' + o.osNumber,
+          formatDate(o.entryDate),
+          formatDate(o.expectedDeliveryDate),
+          getStatusBadgeInfo(o.status).label,
+          o.client.name,
+          o.client.phone || '',
+          o.vehicle.carName,
+          formatPlate(o.vehicle.plate),
+          o.vehicle.km || 0,
+          o.mechanicResponsible || '',
+          o.totalLabor.toFixed(2).replace('.', ','),
+          o.calculatedDiscount.toFixed(2).replace('.', ','),
+          o.totalAmount.toFixed(2).replace('.', ','),
+          getPaymentLabel(o.paymentMethod),
+          o.paymentStatus === 'pago' ? 'Pago' : 'Pendente'
+        ];
+      });
+      downloadCSV('ordens_servico_autofix_' + todayISO() + '.csv', headers, rows);
+    }
+
+    function exportInventoryToCSV(products) {
+      var headers = ['Código/SKU', 'Peça/Produto', 'Categoria', 'Marca', 'Localização', 'Unidade', 'Estoque Atual', 'Estoque Mínimo', 'Custo Unit.', 'Preço Venda', 'Fornecedor'];
+      var rows = products.map(function (p) {
+        return [
+          p.code, p.name, p.category, p.brand || '', p.location || '', p.unit,
+          p.currentStock, p.minStock,
+          (p.costPrice || 0).toFixed(2).replace('.', ','),
+          (p.salePrice || 0).toFixed(2).replace('.', ','),
+          p.supplier || ''
+        ];
+      });
+      downloadCSV('estoque_pecas_autofix_' + todayISO() + '.csv', headers, rows);
+    }
+
+    function printSingleOS(os) {
+      var area = document.getElementById('print-area');
+      var st = state.settings;
+      var statusInfo = getStatusBadgeInfo(os.status);
+      var rowsHtml = (os.laborItems || []).map(function (l, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(l.description) + '</td><td>' + escapeHtml(l.mechanic || os.mechanicResponsible || '-') + '</td><td style="text-align:right;font-weight:700">' + formatCurrency(l.price) + '</td></tr>';
+      }).join('');
+      if (!rowsHtml) rowsHtml = '<tr><td colspan="4" style="text-align:center">Nenhum serviço lançado</td></tr>';
+
+      area.innerHTML =
+        '<div class="print-doc">' +
+          '<div class="print-header">' +
+            '<div>' +
+              '<div style="font-size:18px;font-weight:800">' + escapeHtml(st.tradeName || st.name || 'Oficina Mecânica') + '</div>' +
+              '<div style="font-size:12px;color:#475569">' + escapeHtml(st.name || '') + (st.cnpj ? ' · CNPJ: ' + escapeHtml(st.cnpj) : '') + '</div>' +
+              '<div style="font-size:11px;color:#475569">' + escapeHtml(st.address || '') + (st.phone ? ' · Tel: ' + escapeHtml(st.phone) : '') + '</div>' +
+            '</div>' +
+            '<div style="text-align:right">' +
+              '<div style="font-size:20px;font-weight:800">O.S. #' + escapeHtml(os.osNumber) + '</div>' +
+              '<div style="font-size:11px">' + escapeHtml(statusInfo.label) + '</div>' +
+              '<div style="font-size:11px;color:#475569">Entrada: ' + formatDate(os.entryDate) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="print-box" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">' +
+            '<div><strong>Cliente:</strong> ' + escapeHtml(os.client.name) + (os.client.phone ? '<br/><strong>Telefone:</strong> ' + escapeHtml(formatPhone(os.client.phone)) : '') + '</div>' +
+            '<div><strong>Veículo:</strong> ' + escapeHtml(os.vehicle.carName) + '<br/><strong>Placa:</strong> ' + escapeHtml(formatPlate(os.vehicle.plate)) + (os.vehicle.km ? ' · <strong>KM:</strong> ' + formatNumber(os.vehicle.km) : '') + '</div>' +
+          '</div>' +
+          (os.serviceNotes ? '<div class="print-box" style="font-size:12px"><strong>Observações / Relato:</strong> ' + escapeHtml(os.serviceNotes) + '</div>' : '') +
+          '<table class="print-table">' +
+            '<thead><tr><th style="width:40px">#</th><th>Descrição do Serviço / Mão de Obra</th><th>Mecânico</th><th style="text-align:right;width:120px">Valor</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+          '<div class="print-box" style="display:flex;justify-content:space-between;align-items:center;font-size:12px">' +
+            '<div><strong>Pagamento:</strong> ' + escapeHtml(getPaymentLabel(os.paymentMethod)) + ' (' + (os.paymentStatus === 'pago' ? 'PAGO' : 'PENDENTE') + ')' +
+              (st.pixKey ? '<br/><strong>Chave PIX (' + escapeHtml(st.pixKeyType) + '):</strong> ' + escapeHtml(st.pixKey) : '') +
+            '</div>' +
+            '<div style="text-align:right">' +
+              '<div>Subtotal: ' + formatCurrency(os.totalLabor) + '</div>' +
+              (os.calculatedDiscount > 0 ? '<div>Desconto: -' + formatCurrency(os.calculatedDiscount) + '</div>' : '') +
+              '<div style="font-size:16px;font-weight:800;margin-top:4px">TOTAL: ' + formatCurrency(os.totalAmount) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:#475569;margin-top:8px"><strong>Termo de Garantia (' + (st.defaultWarrantyDays || 90) + ' dias):</strong> ' + escapeHtml(st.termsAndConditions || '') + '</div>' +
+          '<div class="print-sign">' +
+            '<div class="print-sign-line">Responsável pela Oficina<br/>' + escapeHtml(st.tradeName || st.name || '') + '</div>' +
+            '<div class="print-sign-line">Assinatura do Cliente<br/>' + escapeHtml(os.client.name) + '</div>' +
+          '</div>' +
+        '</div>';
+
+      setTimeout(function () { window.print(); }, 60);
+    }
+
+    function printOrdersReport(orders) {
+      var area = document.getElementById('print-area');
+      var st = state.settings;
+      var totalVal = orders.reduce(function (s, o) { return s + (o.totalAmount || 0); }, 0);
+      var rows = orders.map(function (o) {
+        return '<tr><td>#' + o.osNumber + '</td><td>' + formatDate(o.entryDate) + '</td><td>' + escapeHtml(o.client.name) + '</td><td>' + escapeHtml(o.vehicle.carName) + ' (' + escapeHtml(formatPlate(o.vehicle.plate)) + ')</td><td>' + escapeHtml(getStatusBadgeInfo(o.status).label) + '</td><td style="text-align:right;font-weight:700">' + formatCurrency(o.totalAmount) + '</td></tr>';
+      }).join('');
+      area.innerHTML =
+        '<div class="print-doc">' +
+          '<div class="print-header">' +
+            '<div><div style="font-size:18px;font-weight:800">Relatório de Ordens de Serviço</div><div style="font-size:12px;color:#475569">' + escapeHtml(st.tradeName || st.name || 'Oficina') + '</div></div>' +
+            '<div style="text-align:right;font-size:12px">Emitido em ' + formatDateTime(new Date().toISOString()) + '<br/><strong>' + orders.length + ' O.S. · Total: ' + formatCurrency(totalVal) + '</strong></div>' +
+          '</div>' +
+          '<table class="print-table">' +
+            '<thead><tr><th>O.S.</th><th>Entrada</th><th>Cliente</th><th>Veículo / Placa</th><th>Status</th><th style="text-align:right">Total</th></tr></thead>' +
+            '<tbody>' + (rows || '<tr><td colspan="6" style="text-align:center">Sem registros</td></tr>') + '</tbody>' +
+          '</table>' +
+        '</div>';
+      setTimeout(function () { window.print(); }, 60);
+    }
+
+    // =========================================================
+    // 7. AUTOCOMPLETE WIDGET (PRESERVES INPUT FOCUS)
+    // =========================================================
+    function attachAutocomplete(inputEl, dropdownEl, options) {
+      if (!inputEl || !dropdownEl) return;
+      var selectedIdx = -1;
+      var currentItems = [];
+
+      function renderDropdown() {
+        var q = inputEl.value || '';
+        currentItems = SuggestionStore.query(options.category, q, 8);
+        if (!currentItems.length) {
+          dropdownEl.classList.add('hidden');
+          dropdownEl.innerHTML = '';
+          return;
+        }
+        if (selectedIdx >= currentItems.length) selectedIdx = currentItems.length - 1;
+        var html =
+          '<div class="ac-header">' +
+            '<span>' + icon('sparkles', 11) + ' Sugestões salvas</span>' +
+            '<span>' + currentItems.length + '</span>' +
+          '</div>';
+        currentItems.forEach(function (item, idx) {
+          html +=
+            '<button type="button" class="ac-item' + (idx === selectedIdx ? ' selected' : '') + '" data-ac-idx="' + idx + '">' +
+              '<div style="min-width:0;flex:1">' +
+                '<div class="ac-item-main truncate">' + highlightMatchHtml(item.text, q) + '</div>' +
+                (item.secondaryText ? '<div class="ac-item-sub truncate">' + highlightMatchHtml(item.secondaryText, q) + '</div>' : '') +
+              '</div>' +
+              (item.extraValue > 0 ? '<span class="ac-item-price">' + formatCurrency(item.extraValue) + '</span>' : '') +
+            '</button>';
+        });
+        dropdownEl.innerHTML = html;
+        dropdownEl.classList.remove('hidden');
+      }
+
+      function pickItem(item) {
+        if (!item) return;
+        inputEl.value = item.text;
+        dropdownEl.classList.add('hidden');
+        selectedIdx = -1;
+        if (options.onSelect) options.onSelect(item);
+      }
+
+      inputEl.addEventListener('focus', function () {
+        selectedIdx = -1;
+        renderDropdown();
+      });
+      inputEl.addEventListener('input', function () {
+        selectedIdx = -1;
+        renderDropdown();
+      });
+      inputEl.addEventListener('blur', function () {
+        setTimeout(function () { dropdownEl.classList.add('hidden'); }, 160);
+      });
+      inputEl.addEventListener('keydown', function (e) {
+        if (dropdownEl.classList.contains('hidden')) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectedIdx = Math.min(selectedIdx + 1, currentItems.length - 1);
+          renderDropdown();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectedIdx = Math.max(selectedIdx - 1, -1);
+          renderDropdown();
+        } else if (e.key === 'Enter' && selectedIdx >= 0 && currentItems[selectedIdx]) {
+          e.preventDefault();
+          pickItem(currentItems[selectedIdx]);
+        } else if (e.key === 'Escape') {
+          dropdownEl.classList.add('hidden');
+        }
+      });
+
+      dropdownEl.addEventListener('mousedown', function (e) {
+        var btn = e.target.closest('[data-ac-idx]');
+        if (!btn) return;
+        e.preventDefault();
+        var idx = parseInt(btn.getAttribute('data-ac-idx'), 10);
+        pickItem(currentItems[idx]);
+      });
+    }
+
+    // =========================================================
+    // 8. RENDERERS: AUTH, NAVBAR, DASHBOARD, OS LIST, OS FORM
+    // =========================================================
+    function renderAuthScreen() {
+      var usersHtml = DEMO_USERS.map(function (u) {
+        var roleLabel = u.role === 'admin' ? 'Gerente / Administrador' : u.role === 'mechanic' ? 'Mecânico' : 'Recepção';
+        return (
+          '<button type="button" class="btn w-full justify-between" data-login-id="' + escapeHtml(u.id) + '" style="padding:11px 14px;text-align:left">' +
+            '<div class="flex items-center gap-2">' +
+              '<div class="user-avatar">' + escapeHtml(u.name.charAt(0)) + '</div>' +
+              '<div><div class="font-bold text-sm">' + escapeHtml(u.name) + '</div><div class="text-xs text-muted">' + escapeHtml(roleLabel) + '</div></div>' +
+            '</div>' +
+            '<span class="text-xs font-bold" style="color:var(--blue)">Entrar →</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      document.getElementById('app').innerHTML =
+        '<div class="auth-shell">' +
+          '<div class="auth-aside">' +
+            '<div class="flex items-center gap-3">' +
+              '<div class="brand-mark" style="background:#2563eb;width:40px;height:40px">' + icon('wrench', 20) + '</div>' +
+              '<div><div style="font-size:18px;font-weight:800">' + escapeHtml(state.settings.tradeName || 'AutoFix Pro') + '</div><div style="font-size:12px;color:#94a3b8">Gestão Automotiva</div></div>' +
+            '</div>' +
+            '<div style="max-width:460px">' +
+              '<h1 style="font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-0.03em;margin:0 0 14px">Controle de ordens de serviço, peças e orçamento em um só lugar.</h1>' +
+              '<p style="color:#94a3b8;font-size:14px;margin:0">Lançamento rápido de mão de obra, salvamento automático contínuo, sugestões inteligentes por categoria e envio direto via WhatsApp.</p>' +
+            '</div>' +
+            '<div style="font-size:12px;color:#64748b">Armazenamento local seguro no navegador · Sem dependências externas</div>' +
+          '</div>' +
+          '<div class="auth-panel">' +
+            '<div class="auth-card">' +
+              '<div class="mb-4">' +
+                '<h2 style="font-size:20px;font-weight:800;margin:0 0 4px">Acessar Oficina</h2>' +
+                '<p class="text-sm text-muted" style="margin:0">Escolha seu perfil de operador ou entre com nome personalizado.</p>' +
+              '</div>' +
+              '<div class="flex-col gap-2 mb-4">' + usersHtml + '</div>' +
+              '<form id="custom-login-form" class="card" style="padding:14px;background:var(--bg-canvas)">' +
+                '<div class="field mb-2">' +
+                  '<label class="field-label" for="custom-user-name">Ou entrar com outro nome</label>' +
+                  '<input id="custom-user-name" class="input" type="text" placeholder="Ex: João Mecânico" required />' +
+                '</div>' +
+                '<button type="submit" class="btn btn-primary w-full">Entrar no Sistema</button>' +
+              '</form>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      document.querySelectorAll('[data-login-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-login-id');
+          var user = DEMO_USERS.find(function (u) { return u.id === id; });
+          if (user) {
+            state.currentUser = user;
+            DB.saveCurrentUser(user);
+            renderApp();
+          }
+        });
+      });
+
+      var form = document.getElementById('custom-login-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameInput = document.getElementById('custom-user-name');
+          var name = nameInput ? nameInput.value.trim() : '';
+          if (!name) return;
+          var user = { id: uid('usr'), name: name, email: 'operador@oficina.local', role: 'admin' };
+          state.currentUser = user;
+          DB.saveCurrentUser(user);
+          renderApp();
+        });
+      }
+    }
+
+    function renderNavbar() {
+      var st = state.settings;
+      var u = state.currentUser;
+      var activeCount = state.orders.filter(function (o) {
+        return o.status === 'pendente' || o.status === 'em_andamento' || o.status === 'aguardando_pecas';
+      }).length;
+      var lowStock = state.products.filter(function (p) { return (p.currentStock || 0) <= (p.minStock || 0); }).length;
+
+      function navItem(id, label, ic, count) {
+        var isAct = state.activeTab === id;
+        return '<button type="button" class="nav-btn' + (isAct ? ' active' : '') + '" data-nav="' + id + '">' +
+          icon(ic, 15) + '<span>' + label + '</span>' +
+          (count > 0 ? '<span class="nav-count">' + count + '</span>' : '') +
+        '</button>';
+      }
+
+      return (
+        '<header class="topbar">' +
+          '<div class="topbar-inner">' +
+            '<button type="button" class="brand" data-nav="dashboard">' +
+              '<div class="brand-mark">' + icon('wrench', 17) + '</div>' +
+              '<div>' +
+                '<div class="brand-title">' + escapeHtml(st.tradeName || 'AutoFix Pro') + '</div>' +
+                '<div class="brand-sub truncate">' + escapeHtml(st.name || 'Configure sua oficina') + '</div>' +
+              '</div>' +
+            '</button>' +
+            '<nav class="nav-links" aria-label="Menu principal">' +
+              navItem('dashboard', 'Painel', 'dashboard', 0) +
+              navItem('orders', 'Ordens de Serviço', 'list', activeCount) +
+              navItem('inventory', 'Estoque', 'package', lowStock) +
+            '</nav>' +
+            '<div class="topbar-actions">' +
+              '<button type="button" class="btn btn-primary btn-sm" id="btn-new-os-top">' + icon('plus', 15) + '<span>Nova O.S.</span></button>' +
+              '<button type="button" class="btn btn-sm btn-icon" id="btn-open-settings" title="Configurações da Oficina">' + icon('settings', 15) + '</button>' +
+              '<div class="user-chip">' +
+                '<div class="user-avatar">' + escapeHtml((u && u.name ? u.name.charAt(0) : 'A')) + '</div>' +
+                '<span class="user-chip-text font-semibold truncate" style="max-width:110px">' + escapeHtml(u ? u.name.split(' ')[0] : 'Admin') + '</span>' +
+                '<button type="button" class="btn-ghost btn-icon" id="btn-logout" title="Sair / Trocar operador" style="width:24px;height:24px;border:none;border-radius:4px;display:flex;align-items:center;justify-content:center">' + icon('logout', 14) + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<nav class="mobile-nav" aria-label="Menu móvel">' +
+            navItem('dashboard', 'Painel', 'dashboard', 0) +
+            navItem('orders', 'O.S.', 'list', activeCount) +
+            navItem('inventory', 'Estoque', 'package', lowStock) +
+            navItem('new_os', 'Nova O.S.', 'plus', 0) +
+          '</nav>' +
+        '</header>'
+      );
+    }
+
+    function renderDashboard() {
+      var orders = state.orders;
+      var active = orders.filter(function (o) { return o.status === 'pendente' || o.status === 'em_andamento' || o.status === 'aguardando_pecas'; });
+      var done = orders.filter(function (o) { return o.status === 'concluido' || o.status === 'entregue'; });
+      var paidRevenue = orders.filter(function (o) { return o.paymentStatus === 'pago' && o.status !== 'cancelado'; }).reduce(function (s, o) { return s + (o.totalAmount || 0); }, 0);
+      var receivable = orders.filter(function (o) { return o.paymentStatus === 'pendente' && o.status !== 'cancelado'; }).reduce(function (s, o) { return s + (o.totalAmount || 0); }, 0);
+      var invStats = DB.computeInventoryStats(state.products);
+      var recent = orders.slice().sort(function (a, b) { return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime(); }).slice(0, 6);
+
+      var recentRows = recent.map(function (o) {
+        var st = getStatusBadgeInfo(o.status);
+        return (
+          '<tr>' +
+            '<td class="mono font-bold">#' + o.osNumber + '</td>' +
+            '<td><div class="font-bold">' + escapeHtml(o.client.name) + '</div><div class="text-xs text-muted">' + escapeHtml(o.vehicle.carName) + ' · <span class="plate-tag">' + escapeHtml(formatPlate(o.vehicle.plate)) + '</span></div></td>' +
+            '<td><span class="badge ' + st.badgeClass + '"><span class="badge-dot"></span>' + escapeHtml(st.label) + '</span></td>' +
+            '<td class="text-right mono font-bold">' + formatCurrency(o.totalAmount) + '</td>' +
+            '<td class="text-right">' +
+              '<div class="flex items-center justify-end gap-1">' +
+                '<button type="button" class="btn btn-xs btn-icon" data-edit-os="' + escapeHtml(o.id) + '" title="Abrir O.S.">' + icon('edit', 13) + '</button>' +
+                '<button type="button" class="btn btn-xs btn-icon" data-wa-os="' + escapeHtml(o.id) + '" title="WhatsApp">' + icon('whatsapp', 13) + '</button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      if (!recentRows) {
+        recentRows = '<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--text-muted)">Nenhuma Ordem de Serviço registrada ainda. Clique em <strong>Nova O.S.</strong> para começar.</td></tr>';
+      }
+
+      var lowProducts = state.products.filter(function (p) { return (p.currentStock || 0) <= (p.minStock || 0); }).slice(0, 5);
+      var lowHtml = lowProducts.map(function (p) {
+        var isOut = (p.currentStock || 0) <= 0;
+        return (
+          '<div class="flex items-center justify-between gap-2" style="padding:10px 0;border-bottom:1px solid var(--bg-subtle)">' +
+            '<div style="min-width:0">' +
+              '<div class="font-semibold text-sm truncate">' + escapeHtml(p.name) + '</div>' +
+              '<div class="text-xs text-muted mono">' + escapeHtml(p.code) + ' · Mín: ' + p.minStock + ' ' + escapeHtml(p.unit) + '</div>' +
+            '</div>' +
+            '<span class="badge ' + (isOut ? 'badge-rose' : 'badge-amber') + '">' + (isOut ? 'Esgotado' : p.currentStock + ' ' + escapeHtml(p.unit)) + '</span>' +
+          '</div>'
+        );
+      }).join('');
+
+      return (
+        '<div class="page-header">' +
+          '<div>' +
+            '<h1 class="page-title">Painel Operacional</h1>' +
+            '<p class="page-subtitle">' + escapeHtml(state.settings.tradeName || 'Oficina') + ' · Visão geral de serviços, faturamento e estoque</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+            '<button type="button" class="btn btn-sm" id="dash-btn-orders">' + icon('list', 14) + '<span>Ver Todas (' + orders.length + ')</span></button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="dash-btn-new">' + icon('plus', 14) + '<span>Lançar Nova O.S.</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-4 mb-4">' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Faturamento Recebido</span><div class="kpi-icon" style="color:var(--emerald)">' + icon('dollar', 15) + '</div></div><div class="kpi-value mono">' + formatCurrency(paidRevenue) + '</div><div class="kpi-meta">' + done.length + ' serviço(s) concluídos</div></div>' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Em Aberto / A Receber</span><div class="kpi-icon" style="color:var(--amber)">' + icon('history', 15) + '</div></div><div class="kpi-value mono">' + formatCurrency(receivable) + '</div><div class="kpi-meta">Ordens pendentes de acerto</div></div>' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Veículos no Pátio</span><div class="kpi-icon" style="color:var(--blue)">' + icon('car', 15) + '</div></div><div class="kpi-value mono">' + active.length + '</div><div class="kpi-meta">Em andamento ou orçamento</div></div>' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Estoque de Peças</span><div class="kpi-icon">' + icon('package', 15) + '</div></div><div class="kpi-value mono">' + invStats.totalSkus + ' <span style="font-size:13px;font-weight:600;color:var(--text-muted)">itens</span></div><div class="kpi-meta">' + (invStats.lowStockCount + invStats.outOfStockCount) + ' com alerta de reposição</div></div>' +
+        '</div>' +
+        '<div class="grid-12">' +
+          '<div class="card col-span-8">' +
+            '<div class="card-header">' +
+              '<div class="font-bold">Ordens de Serviço Recentes</div>' +
+              '<button type="button" class="btn btn-xs" id="dash-link-orders">Histórico completo →</button>' +
+            '</div>' +
+            '<div class="table-wrap"><table class="data-table"><thead><tr><th>O.S.</th><th>Cliente &amp; Veículo</th><th>Status</th><th class="text-right">Total</th><th class="text-right">Ações</th></tr></thead><tbody>' + recentRows + '</tbody></table></div>' +
+          '</div>' +
+          '<div class="card col-span-4">' +
+            '<div class="card-header">' +
+              '<div class="font-bold">Alertas de Estoque</div>' +
+              '<button type="button" class="btn btn-xs" id="dash-link-inv">Abrir Estoque →</button>' +
+            '</div>' +
+            '<div class="card-body" style="padding-top:8px;padding-bottom:8px">' +
+              (lowHtml || '<div style="padding:24px 0;text-align:center;color:var(--text-muted);font-size:13px">Nenhum item abaixo do estoque mínimo.</div>') +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // =========================================================
+    // 9. SERVICE ORDER LIST
+    // =========================================================
+    function getFilteredOrders() {
+      var f = state.orderFilter;
+      var q = normalizeText(f.search);
+      return state.orders
+        .filter(function (o) {
+          var matchStatus = f.status === 'all' || o.status === f.status;
+          var matchPay = f.payment === 'all' || o.paymentStatus === f.payment;
+          if (!q) return matchStatus && matchPay;
+          var hit = normalizeText(o.osNumber).indexOf(q) !== -1 ||
+            normalizeText(o.client.name).indexOf(q) !== -1 ||
+            normalizeText(o.vehicle.carName).indexOf(q) !== -1 ||
+            normalizeText(o.vehicle.plate).indexOf(q) !== -1 ||
+            normalizeText(o.mechanicResponsible).indexOf(q) !== -1;
+          return matchStatus && matchPay && hit;
+        })
+        .sort(function (a, b) { return (b.osNumber || 0) - (a.osNumber || 0); });
+    }
+
+    function buildOrdersTableHtml() {
+      var list = getFilteredOrders();
+      var totalFiltered = list.reduce(function (s, o) { return s + (o.totalAmount || 0); }, 0);
+      var rows = list.map(function (o) {
+        var st = getStatusBadgeInfo(o.status);
+        var isConfirming = state.orderFilter.confirmDeleteId === o.id;
+        return (
+          '<tr>' +
+            '<td><div class="mono font-bold">#' + o.osNumber + '</div><div class="text-xs text-muted">' + formatDate(o.entryDate) + '</div></td>' +
+            '<td><div class="font-bold">' + escapeHtml(o.client.name) + '</div>' + (o.client.phone ? '<div class="text-xs text-muted">' + escapeHtml(formatPhone(o.client.phone)) + '</div>' : '') + '</td>' +
+            '<td><div class="font-semibold">' + escapeHtml(o.vehicle.carName) + '</div><div class="flex items-center gap-1 mt-2" style="margin-top:3px"><span class="plate-tag">' + escapeHtml(formatPlate(o.vehicle.plate)) + '</span>' + (o.vehicle.km ? '<span class="text-xs text-muted">· ' + formatNumber(o.vehicle.km) + ' km</span>' : '') + '</div></td>' +
+            '<td><span class="badge ' + st.badgeClass + '"><span class="badge-dot"></span>' + escapeHtml(st.label) + '</span></td>' +
+            '<td class="text-right"><div class="mono font-bold">' + formatCurrency(o.totalAmount) + '</div><div class="text-xs" style="color:' + (o.paymentStatus === 'pago' ? 'var(--emerald)' : 'var(--amber)') + ';font-weight:700">' + (o.paymentStatus === 'pago' ? 'Pago' : 'Pendente') + ' · ' + escapeHtml(getPaymentLabel(o.paymentMethod)) + '</div></td>' +
+            '<td class="text-right">' +
+              (isConfirming
+                ? '<div class="flex items-center justify-end gap-1"><button type="button" class="btn btn-xs btn-danger" data-confirm-del-os="' + escapeHtml(o.id) + '">Confirmar Exclusão</button><button type="button" class="btn btn-xs" data-cancel-del-os="1">Cancelar</button></div>'
+                : '<div class="flex items-center justify-end gap-1">' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-edit-os="' + escapeHtml(o.id) + '" title="Editar">' + icon('edit', 13) + '</button>' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-client-os="' + escapeHtml(o.id) + '" title="Visão do Cliente / Recibo">' + icon('eye', 13) + '</button>' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-wa-os="' + escapeHtml(o.id) + '" title="Enviar WhatsApp" style="color:var(--emerald)">' + icon('whatsapp', 13) + '</button>' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-print-os="' + escapeHtml(o.id) + '" title="Imprimir / PDF">' + icon('printer', 13) + '</button>' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-dup-os="' + escapeHtml(o.id) + '" title="Duplicar O.S.">' + icon('copy', 13) + '</button>' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-ask-del-os="' + escapeHtml(o.id) + '" title="Excluir" style="color:var(--rose)">' + icon('trash', 13) + '</button>' +
+                  '</div>'
+              ) +
+            '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      if (!rows) {
+        rows = '<tr><td colspan="6" style="text-align:center;padding:42px;color:var(--text-muted)">Nenhuma Ordem de Serviço encontrada com os filtros aplicados.</td></tr>';
+      }
+
+      return (
+        '<div class="card">' +
+          '<div class="card-header" style="padding:10px 16px;background:var(--bg-canvas)">' +
+            '<span class="text-xs font-semibold text-sec">' + list.length + ' O.S. listada(s) · Soma filtrada: <strong class="mono">' + formatCurrency(totalFiltered) + '</strong></span>' +
+          '</div>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>O.S.</th><th>Cliente</th><th>Veículo / Placa</th><th>Status</th><th class="text-right">Valor &amp; Pagto</th><th class="text-right">Ações</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '</div>'
+      );
+    }
+
+    function renderServiceOrderList() {
+      var f = state.orderFilter;
+      return (
+        '<div class="page-header">' +
+          '<div>' +
+            '<h1 class="page-title">Ordens de Serviço</h1>' +
+            '<p class="page-subtitle">Histórico completo, busca por placa/cliente e exportação em PDF/CSV</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<button type="button" class="btn btn-sm" id="os-export-csv">' + icon('download', 14) + '<span>Exportar CSV</span></button>' +
+            '<button type="button" class="btn btn-sm" id="os-print-report">' + icon('printer', 14) + '<span>Imprimir Relatório</span></button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="os-list-new">' + icon('plus', 14) + '<span>Nova O.S.</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card mb-4"><div class="card-body" style="padding:12px 14px">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<div class="input-icon-wrap" style="flex:1;min-width:220px">' +
+              '<span class="input-icon-left">' + icon('search', 15) + '</span>' +
+              '<input id="os-search-input" class="input" type="text" placeholder="Buscar por Nº O.S., cliente, carro ou placa..." value="' + escapeHtml(f.search) + '" />' +
+            '</div>' +
+            '<select id="os-status-filter" class="select" style="width:190px">' +
+              '<option value="all"' + (f.status === 'all' ? ' selected' : '') + '>Todos os Status</option>' +
+              '<option value="pendente"' + (f.status === 'pendente' ? ' selected' : '') + '>Pendente / Orçamento</option>' +
+              '<option value="em_andamento"' + (f.status === 'em_andamento' ? ' selected' : '') + '>Em Andamento</option>' +
+              '<option value="aguardando_pecas"' + (f.status === 'aguardando_pecas' ? ' selected' : '') + '>Aguardando Peças</option>' +
+              '<option value="concluido"' + (f.status === 'concluido' ? ' selected' : '') + '>Concluído</option>' +
+              '<option value="entregue"' + (f.status === 'entregue' ? ' selected' : '') + '>Entregue</option>' +
+              '<option value="cancelado"' + (f.status === 'cancelado' ? ' selected' : '') + '>Cancelado</option>' +
+            '</select>' +
+            '<select id="os-payment-filter" class="select" style="width:165px">' +
+              '<option value="all"' + (f.payment === 'all' ? ' selected' : '') + '>Pagamento: Todos</option>' +
+              '<option value="pendente"' + (f.payment === 'pendente' ? ' selected' : '') + '>A Receber</option>' +
+              '<option value="pago"' + (f.payment === 'pago' ? ' selected' : '') + '>Pago</option>' +
+            '</select>' +
+          '</div>' +
+        '</div></div>' +
+        '<div id="orders-table-wrap">' + buildOrdersTableHtml() + '</div>'
+      );
+    }
+
+    // =========================================================
+    // 10. SERVICE ORDER FORM (LIVE TOTALS + AUTOSAVE + AUTOLEARN)
+    // =========================================================
+    function initFormDraft() {
+      var edit = state.editingOrder;
+      if (edit) {
+        state.formDraft = JSON.parse(JSON.stringify(edit));
+        return;
+      }
+      var saved = DB.getDraftOS();
+      if (saved && saved.client) {
+        state.formDraft = saved;
+        return;
+      }
+      state.formDraft = {
+        id: uid('os'),
+        osNumber: DB.getNextOSNumber(state.orders),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        entryDate: todayISO(),
+        expectedDeliveryDate: '',
+        status: 'em_andamento',
+        client: { name: '', phone: '', document: '' },
+        vehicle: { carName: '', plate: '', km: '' },
+        serviceNotes: '',
+        mechanicResponsible: '',
+        laborItems: [{ id: uid('lab'), description: '', mechanic: '', price: 0 }],
+        totalLabor: 0,
+        totalParts: 0,
+        discountType: 'fixed',
+        discountValue: 0,
+        calculatedDiscount: 0,
+        totalAmount: 0,
+        paymentMethod: 'pix',
+        paymentStatus: 'pendente'
+      };
+    }
+
+    function recalcDraftTotals() {
+      var d = state.formDraft;
+      if (!d) return;
+      var totalLabor = (d.laborItems || []).reduce(function (s, l) { return s + (parseFloat(l.price) || 0); }, 0);
+      var discVal = parseFloat(d.discountValue) || 0;
+      var calcDisc = d.discountType === 'percent' ? totalLabor * (Math.min(100, Math.max(0, discVal)) / 100) : Math.max(0, discVal);
+      calcDisc = Math.min(totalLabor, calcDisc);
+      d.totalLabor = totalLabor;
+      d.calculatedDiscount = calcDisc;
+      d.totalAmount = Math.max(0, totalLabor - calcDisc);
+
+      var subEl = document.getElementById('os-subtotal-display');
+      var discEl = document.getElementById('os-discount-display');
+      var totEl = document.getElementById('os-total-display');
+      if (subEl) subEl.textContent = formatCurrency(d.totalLabor);
+      if (discEl) discEl.textContent = '-' + formatCurrency(d.calculatedDiscount);
+      if (totEl) totEl.textContent = formatCurrency(d.totalAmount);
+    }
+
+    function persistDraftSnapshot(immediateSaveOrder) {
+      var d = state.formDraft;
+      if (!d) return;
+      d.updatedAt = new Date().toISOString();
+      var badge = document.getElementById('os-save-status');
+      if (badge) { badge.textContent = 'Salvando...'; badge.className = 'badge badge-amber'; }
+
+      if (!state.editingOrder) DB.saveDraftOS(d);
+
+      var exists = state.orders.some(function (o) { return o.id === d.id; });
+      if (immediateSaveOrder || exists) {
+        var cleanOrder = JSON.parse(JSON.stringify(d));
+        cleanOrder.vehicle.km = parseFloat(cleanOrder.vehicle.km) || 0;
+        if (exists) {
+          state.orders = state.orders.map(function (o) { return o.id === cleanOrder.id ? cleanOrder : o; });
+        } else {
+          state.orders = [cleanOrder].concat(state.orders);
+          state.editingOrder = cleanOrder;
+          DB.saveDraftOS(null);
+        }
+        DB.saveOrders(state.orders);
+      }
+
+      setTimeout(function () {
+        var b = document.getElementById('os-save-status');
+        if (b) { b.textContent = 'Salvo automaticamente'; b.className = 'badge badge-emerald'; }
+      }, 150);
+    }
+
+    function scheduleAutosave() {
+      var badge = document.getElementById('os-save-status');
+      if (badge) { badge.textContent = 'Alterações pendentes...'; badge.className = 'badge badge-amber'; }
+      clearTimeout(state.osAutosaveTimer);
+      state.osAutosaveTimer = setTimeout(function () {
+        persistDraftSnapshot(false);
+      }, 450);
+    }
+
+    function triggerAutoLearnFromOrder(order) {
+      if (!order) return;
+      if (order.client && order.client.name) {
+        SuggestionStore.learn('clients', order.client.name, { secondaryText: order.client.phone || order.client.document });
+      }
+      if (order.vehicle && order.vehicle.carName) {
+        SuggestionStore.learn('vehicles', order.vehicle.carName, { secondaryText: order.vehicle.plate ? formatPlate(order.vehicle.plate) : '' });
+      }
+      if (order.mechanicResponsible) {
+        SuggestionStore.learn('mechanics', order.mechanicResponsible);
+      }
+      (order.laborItems || []).forEach(function (l) {
+        if (l.description) SuggestionStore.learn('services', l.description, { extraValue: parseFloat(l.price) || 0 });
+        if (l.mechanic) SuggestionStore.learn('mechanics', l.mechanic);
+      });
+    }
+
+    function buildLaborItemsHtml() {
+      var d = state.formDraft;
+      return (d.laborItems || []).map(function (item, idx) {
+        return (
+          '<div class="labor-row" data-labor-idx="' + idx + '" style="display:grid;grid-template-columns:1fr 180px 130px 34px;gap:8px;align-items:start;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-canvas)">' +
+            '<div class="ac-wrap">' +
+              '<input type="text" class="input input-sm labor-desc-input" data-idx="' + idx + '" placeholder="Descrição do serviço / mão de obra..." value="' + escapeHtml(item.description) + '" autocomplete="off" />' +
+              '<div class="ac-dropdown hidden" id="ac-labor-desc-' + idx + '"></div>' +
+            '</div>' +
+            '<div class="ac-wrap">' +
+              '<input type="text" class="input input-sm labor-mec-input" data-idx="' + idx + '" placeholder="Mecânico" value="' + escapeHtml(item.mechanic || '') + '" autocomplete="off" />' +
+              '<div class="ac-dropdown hidden" id="ac-labor-mec-' + idx + '"></div>' +
+            '</div>' +
+            '<input type="number" step="0.01" min="0" class="input input-sm mono text-right labor-price-input" data-idx="' + idx + '" placeholder="0,00" value="' + (item.price || '') + '" />' +
+            '<button type="button" class="btn btn-xs btn-icon labor-remove-btn" data-idx="' + idx + '" title="Remover linha" style="color:var(--rose);height:31px">' + icon('trash', 13) + '</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderServiceOrderForm() {
+      if (!state.formDraft) initFormDraft();
+      var d = state.formDraft;
+      var quickServicesHtml = COMMON_SERVICES.slice(0, 6).map(function (s, idx) {
+        return '<button type="button" class="btn btn-xs" data-quick-srv="' + idx + '">+ ' + escapeHtml(s.description) + ' (' + formatCurrency(s.price) + ')</button>';
+      }).join('');
+
+      return (
+        '<div class="page-header">' +
+          '<div>' +
+            '<div class="flex items-center gap-2">' +
+              '<button type="button" class="btn btn-xs" id="os-back-btn">' + icon('arrowLeft', 13) + '<span>Voltar</span></button>' +
+              '<h1 class="page-title">O.S. #' + d.osNumber + (state.editingOrder ? ' (Editando)' : ' (Nova)') + '</h1>' +
+              '<span id="os-save-status" class="badge badge-emerald">Salvo automaticamente</span>' +
+            '</div>' +
+            '<p class="page-subtitle">Preencha os dados do cliente, veículo e serviços. Nomes digitados são memorizados automaticamente.</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<button type="button" class="btn btn-sm" id="os-form-print">' + icon('printer', 14) + '<span>Imprimir / PDF</span></button>' +
+            '<button type="button" class="btn btn-sm" id="os-form-wa" style="color:var(--emerald)">' + icon('whatsapp', 14) + '<span>Enviar WhatsApp</span></button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="os-form-save">' + icon('save', 14) + '<span>Salvar O.S.</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-12">' +
+          '<div class="col-span-8 flex-col gap-4">' +
+            '<div class="card"><div class="card-header"><div class="font-bold flex items-center gap-2">' + icon('user', 15) + '<span>Cliente &amp; Veículo</span></div></div>' +
+              '<div class="card-body">' +
+                '<div class="grid-3 mb-3">' +
+                  '<div class="field ac-wrap">' +
+                    '<label class="field-label" for="os-client-name">Nome do Cliente *</label>' +
+                    '<input id="os-client-name" class="input" type="text" placeholder="Ex: João da Silva" value="' + escapeHtml(d.client.name) + '" autocomplete="off" />' +
+                    '<div class="ac-dropdown hidden" id="ac-os-client"></div>' +
+                  '</div>' +
+                  '<div class="field"><label class="field-label" for="os-client-phone">WhatsApp / Telefone</label><input id="os-client-phone" class="input" type="text" placeholder="(11) 99999-9999" value="' + escapeHtml(d.client.phone || '') + '" /></div>' +
+                  '<div class="field"><label class="field-label" for="os-client-doc">CPF / CNPJ</label><input id="os-client-doc" class="input" type="text" placeholder="Opcional" value="' + escapeHtml(d.client.document || '') + '" /></div>' +
+                '</div>' +
+                '<div class="grid-3">' +
+                  '<div class="field ac-wrap">' +
+                    '<label class="field-label" for="os-vehicle-name">Veículo / Modelo *</label>' +
+                    '<input id="os-vehicle-name" class="input" type="text" placeholder="Ex: Honda Civic 2.0" value="' + escapeHtml(d.vehicle.carName) + '" autocomplete="off" />' +
+                    '<div class="ac-dropdown hidden" id="ac-os-vehicle"></div>' +
+                  '</div>' +
+                  '<div class="field"><label class="field-label" for="os-vehicle-plate">Placa *</label><input id="os-vehicle-plate" class="input mono" style="text-transform:uppercase" type="text" maxlength="8" placeholder="ABC1D23" value="' + escapeHtml(d.vehicle.plate) + '" /></div>' +
+                  '<div class="field"><label class="field-label" for="os-vehicle-km">Quilometragem (KM)</label><input id="os-vehicle-km" class="input mono" type="number" placeholder="Ex: 52000" value="' + escapeHtml(d.vehicle.km || '') + '" /></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card"><div class="card-header"><div class="font-bold flex items-center gap-2">' + icon('wrench', 15) + '<span>Mão de Obra &amp; Serviços</span></div><button type="button" class="btn btn-xs btn-primary" id="os-add-labor">' + icon('plus', 13) + '<span>Adicionar Serviço</span></button></div>' +
+              '<div class="card-body">' +
+                '<div class="mb-3"><div class="text-xs font-semibold text-muted mb-2">Atalhos rápidos:</div><div class="flex flex-wrap gap-1">' + quickServicesHtml + '</div></div>' +
+                '<div id="os-labor-list" class="flex-col gap-2">' + buildLaborItemsHtml() + '</div>' +
+                '<div class="field mt-3"><label class="field-label" for="os-notes">Observações / Relato do Cliente</label><textarea id="os-notes" class="textarea" placeholder="Sintomas relatados, defeitos encontrados, recomendações...">' + escapeHtml(d.serviceNotes || '') + '</textarea></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-span-4 flex-col gap-4">' +
+            '<div class="card"><div class="card-header"><div class="font-bold">Status &amp; Prazos</div></div>' +
+              '<div class="card-body flex-col gap-3">' +
+                '<div class="field"><label class="field-label" for="os-status">Status da O.S.</label>' +
+                  '<select id="os-status" class="select">' +
+                    '<option value="pendente"' + (d.status === 'pendente' ? ' selected' : '') + '>Pendente / Orçamento</option>' +
+                    '<option value="em_andamento"' + (d.status === 'em_andamento' ? ' selected' : '') + '>Em Andamento</option>' +
+                    '<option value="aguardando_pecas"' + (d.status === 'aguardando_pecas' ? ' selected' : '') + '>Aguardando Peças</option>' +
+                    '<option value="concluido"' + (d.status === 'concluido' ? ' selected' : '') + '>Serviço Concluído</option>' +
+                    '<option value="entregue"' + (d.status === 'entregue' ? ' selected' : '') + '>Veículo Entregue</option>' +
+                    '<option value="cancelado"' + (d.status === 'cancelado' ? ' selected' : '') + '>Cancelada</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="field ac-wrap"><label class="field-label" for="os-mechanic">Mecânico Responsável</label><input id="os-mechanic" class="input" type="text" placeholder="Nome do mecânico" value="' + escapeHtml(d.mechanicResponsible || '') + '" autocomplete="off" /><div class="ac-dropdown hidden" id="ac-os-mechanic"></div></div>' +
+                '<div class="grid-2">' +
+                  '<div class="field"><label class="field-label" for="os-entry-date">Entrada</label><input id="os-entry-date" class="input" type="date" value="' + escapeHtml(d.entryDate || todayISO()) + '" /></div>' +
+                  '<div class="field"><label class="field-label" for="os-delivery-date">Previsão</label><input id="os-delivery-date" class="input" type="date" value="' + escapeHtml(d.expectedDeliveryDate || '') + '" /></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card"><div class="card-header"><div class="font-bold">Resumo Financeiro</div></div>' +
+              '<div class="card-body flex-col gap-3">' +
+                '<div class="grid-2">' +
+                  '<div class="field"><label class="field-label" for="os-discount-type">Tipo Desconto</label><select id="os-discount-type" class="select"><option value="fixed"' + (d.discountType === 'fixed' ? ' selected' : '') + '>Valor (R$)</option><option value="percent"' + (d.discountType === 'percent' ? ' selected' : '') + '>Percentual (%)</option></select></div>' +
+                  '<div class="field"><label class="field-label" for="os-discount-val">Desconto</label><input id="os-discount-val" class="input mono" type="number" step="0.01" min="0" value="' + (d.discountValue || 0) + '" /></div>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<div class="field"><label class="field-label" for="os-pay-method">Forma Pagto</label><select id="os-pay-method" class="select">' +
+                    '<option value="pix"' + (d.paymentMethod === 'pix' ? ' selected' : '') + '>PIX</option>' +
+                    '<option value="cartao_credito"' + (d.paymentMethod === 'cartao_credito' ? ' selected' : '') + '>Cartão Crédito</option>' +
+                    '<option value="cartao_debito"' + (d.paymentMethod === 'cartao_debito' ? ' selected' : '') + '>Cartão Débito</option>' +
+                    '<option value="dinheiro"' + (d.paymentMethod === 'dinheiro' ? ' selected' : '') + '>Dinheiro</option>' +
+                    '<option value="transferencia"' + (d.paymentMethod === 'transferencia' ? ' selected' : '') + '>Transferência</option>' +
+                    '<option value="boleto"' + (d.paymentMethod === 'boleto' ? ' selected' : '') + '>Boleto</option>' +
+                  '</select></div>' +
+                  '<div class="field"><label class="field-label" for="os-pay-status">Situação</label><select id="os-pay-status" class="select">' +
+                    '<option value="pendente"' + (d.paymentStatus === 'pendente' ? ' selected' : '') + '>Pendente</option>' +
+                    '<option value="pago"' + (d.paymentStatus === 'pago' ? ' selected' : '') + '>Pago</option>' +
+                  '</select></div>' +
+                '</div>' +
+                '<div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px;font-size:13px">' +
+                  '<div class="flex justify-between"><span class="text-sec">Mão de Obra</span><strong id="os-subtotal-display" class="mono">' + formatCurrency(d.totalLabor) + '</strong></div>' +
+                  '<div class="flex justify-between"><span class="text-sec">Desconto</span><strong id="os-discount-display" class="mono" style="color:var(--rose)">-' + formatCurrency(d.calculatedDiscount) + '</strong></div>' +
+                  '<div class="flex justify-between items-center" style="border-top:1px dashed var(--border);padding-top:8px;margin-top:4px"><span class="font-bold">VALOR TOTAL</span><strong id="os-total-display" class="mono" style="font-size:20px;color:var(--blue)">' + formatCurrency(d.totalAmount) + '</strong></div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-emerald w-full" id="os-conclude-btn">' + icon('check', 15) + '<span>Concluir e Salvar O.S.</span></button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // =========================================================
+    // 11. INVENTORY MANAGER
+    // =========================================================
+    function getFilteredProducts() {
+      var f = state.invFilter;
+      var q = normalizeText(f.search);
+      return state.products.filter(function (p) {
+        var matchCat = f.category === 'all' || p.category === f.category;
+        var qty = p.currentStock || 0;
+        var matchStock = true;
+        if (f.stockStatus === 'low') matchStock = qty > 0 && qty <= (p.minStock || 0);
+        else if (f.stockStatus === 'out') matchStock = qty <= 0;
+        else if (f.stockStatus === 'ok') matchStock = qty > (p.minStock || 0);
+        if (!q) return matchCat && matchStock;
+        var hit = normalizeText(p.name).indexOf(q) !== -1 ||
+          normalizeText(p.code).indexOf(q) !== -1 ||
+          normalizeText(p.brand).indexOf(q) !== -1 ||
+          normalizeText(p.location).indexOf(q) !== -1;
+        return matchCat && matchStock && hit;
+      });
+    }
+
+    function buildInventoryTableHtml() {
+      var list = getFilteredProducts();
+      var rows = list.map(function (p) {
+        var qty = p.currentStock || 0;
+        var isOut = qty <= 0;
+        var isLow = qty > 0 && qty <= (p.minStock || 0);
+        var badge = isOut
+          ? '<span class="badge badge-rose"><span class="badge-dot"></span>Esgotado</span>'
+          : isLow
+          ? '<span class="badge badge-amber"><span class="badge-dot"></span>Estoque Baixo</span>'
+          : '<span class="badge badge-emerald"><span class="badge-dot"></span>Normal</span>';
+        var margin = p.costPrice > 0 ? (((p.salePrice - p.costPrice) / p.costPrice) * 100).toFixed(0) + '%' : '-';
+        var isConfirming = state.invFilter.confirmDeleteId === p.id;
+
+        return (
+          '<tr>' +
+            '<td><div class="font-bold">' + escapeHtml(p.name) + '</div><div class="text-xs text-muted"><span class="mono">' + escapeHtml(p.code) + '</span>' + (p.brand ? ' · ' + escapeHtml(p.brand) : '') + (p.location ? ' · ' + escapeHtml(p.location) : '') + '</div></td>' +
+            '<td><span class="text-xs font-semibold text-sec">' + escapeHtml(p.category) + '</span></td>' +
+            '<td>' + badge + '</td>' +
+            '<td class="text-right mono font-bold">' + qty + ' ' + escapeHtml(p.unit) + '<div class="text-xs text-muted">Mín: ' + p.minStock + '</div></td>' +
+            '<td class="text-right mono">' + formatCurrency(p.salePrice) + '<div class="text-xs text-muted">Custo: ' + formatCurrency(p.costPrice) + ' (' + margin + ')</div></td>' +
+            '<td class="text-right">' +
+              (isConfirming
+                ? '<div class="flex items-center justify-end gap-1"><button type="button" class="btn btn-xs btn-danger" data-confirm-del-prod="' + escapeHtml(p.id) + '">Excluir</button><button type="button" class="btn btn-xs" data-cancel-del-prod="1">Cancelar</button></div>'
+                : '<div class="flex items-center justify-end gap-1">' +
+                    '<button type="button" class="btn btn-xs" data-mov-prod="' + escapeHtml(p.id) + '" data-mov-type="entry" title="Entrada" style="color:var(--emerald)">' + icon('arrowUp', 13) + '<span>Entrada</span></button>' +
+                    '<button type="button" class="btn btn-xs" data-mov-prod="' + escapeHtml(p.id) + '" data-mov-type="exit" title="Saída" style="color:var(--amber)">' + icon('arrowDown', 13) + '<span>Saída</span></button>' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-edit-prod="' + escapeHtml(p.id) + '" title="Editar">' + icon('edit', 13) + '</button>' +
+                    '<button type="button" class="btn btn-xs btn-icon" data-ask-del-prod="' + escapeHtml(p.id) + '" title="Excluir" style="color:var(--rose)">' + icon('trash', 13) + '</button>' +
+                  '</div>'
+              ) +
+            '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      if (!rows) {
+        rows = '<tr><td colspan="6" style="text-align:center;padding:42px;color:var(--text-muted)">Nenhuma peça cadastrada para os filtros atuais.</td></tr>';
+      }
+
+      return (
+        '<div class="card">' +
+          '<div class="card-header" style="padding:10px 16px;background:var(--bg-canvas)">' +
+            '<span class="text-xs font-semibold text-sec">' + list.length + ' item(ns) exibido(s)</span>' +
+          '</div>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr><th>Peça / SKU</th><th>Categoria</th><th>Situação</th><th class="text-right">Saldo</th><th class="text-right">Venda / Custo</th><th class="text-right">Ações</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '</div>'
+      );
+    }
+
+    function renderInventoryManager() {
+      var stats = DB.computeInventoryStats(state.products);
+      var f = state.invFilter;
+      var catOpts = PRODUCT_CATEGORIES.map(function (c) {
+        return '<option value="' + escapeHtml(c) + '"' + (f.category === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+      }).join('');
+
+      return (
+        '<div class="page-header">' +
+          '<div>' +
+            '<h1 class="page-title">Estoque de Peças &amp; Banco Local</h1>' +
+            '<p class="page-subtitle">Controle de entradas, saídas, alertas de reposição e backup JSON</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<button type="button" class="btn btn-sm" id="inv-open-history">' + icon('history', 14) + '<span>Auditoria (' + state.movements.length + ')</span></button>' +
+            '<button type="button" class="btn btn-sm" id="inv-open-backup">' + icon('database', 14) + '<span>Backup / Restaurar</span></button>' +
+            '<button type="button" class="btn btn-sm" id="inv-export-csv">' + icon('download', 14) + '<span>Exportar CSV</span></button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="inv-new-prod">' + icon('plus', 14) + '<span>Nova Peça</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-4 mb-4">' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">SKUs / Unidades</span><div class="kpi-icon">' + icon('package', 15) + '</div></div><div class="kpi-value mono">' + stats.totalSkus + ' <span style="font-size:13px;color:var(--text-muted)">(' + formatNumber(stats.totalUnits) + ' un)</span></div><div class="kpi-meta">Itens cadastrados no estoque</div></div>' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Valor em Custo</span><div class="kpi-icon">' + icon('dollar', 15) + '</div></div><div class="kpi-value mono">' + formatCurrency(stats.totalCostValue) + '</div><div class="kpi-meta">Capital imobilizado em peças</div></div>' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Potencial de Venda</span><div class="kpi-icon" style="color:var(--emerald)">' + icon('dollar', 15) + '</div></div><div class="kpi-value mono">' + formatCurrency(stats.totalSaleValue) + '</div><div class="kpi-meta">Lucro bruto estimado: ' + formatCurrency(stats.potentialProfit) + '</div></div>' +
+          '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Alertas de Reposição</span><div class="kpi-icon" style="color:var(--rose)">' + icon('alert', 15) + '</div></div><div class="kpi-value mono">' + (stats.lowStockCount + stats.outOfStockCount) + '</div><div class="kpi-meta">' + stats.outOfStockCount + ' esgotado(s) · ' + stats.lowStockCount + ' baixo(s)</div></div>' +
+        '</div>' +
+        '<div class="card mb-4"><div class="card-body" style="padding:12px 14px">' +
+          '<div class="flex items-center gap-2 flex-wrap">' +
+            '<div class="input-icon-wrap" style="flex:1;min-width:220px">' +
+              '<span class="input-icon-left">' + icon('search', 15) + '</span>' +
+              '<input id="inv-search-input" class="input" type="text" placeholder="Buscar por peça, SKU, marca ou prateleira..." value="' + escapeHtml(f.search) + '" />' +
+            '</div>' +
+            '<select id="inv-cat-filter" class="select" style="width:210px"><option value="all">Todas as Categorias</option>' + catOpts + '</select>' +
+            '<select id="inv-stock-filter" class="select" style="width:170px">' +
+              '<option value="all"' + (f.stockStatus === 'all' ? ' selected' : '') + '>Saldo: Todos</option>' +
+              '<option value="low"' + (f.stockStatus === 'low' ? ' selected' : '') + '>Estoque Baixo</option>' +
+              '<option value="out"' + (f.stockStatus === 'out' ? ' selected' : '') + '>Esgotado</option>' +
+              '<option value="ok"' + (f.stockStatus === 'ok' ? ' selected' : '') + '>Estoque Normal</option>' +
+            '</select>' +
+          '</div>' +
+        '</div></div>' +
+        '<div id="inventory-table-wrap">' + buildInventoryTableHtml() + '</div>'
+      );
+    }
+
+    // =========================================================
+    // 12. MODALS (WHATSAPP, CLIENT VIEW, INVENTORY MODALS, SETTINGS)
+    // =========================================================
+    function openModal(modalObj) {
+      state.modal = modalObj;
+      renderModal();
+    }
+
+    function closeModal() {
+      state.modal = null;
+      var root = document.getElementById('modal-root');
+      if (root) root.innerHTML = '';
+    }
+
+    function renderModal() {
+      var root = document.getElementById('modal-root');
+      if (!root) return;
+      var m = state.modal;
+      if (!m) { root.innerHTML = ''; return; }
+
+      if (m.type === 'whatsapp') {
+        var os = state.orders.find(function (o) { return o.id === m.orderId; }) || (state.formDraft && state.formDraft.id === m.orderId ? state.formDraft : null);
+        if (!os) { closeModal(); return; }
+        var msgType = m.msgType || 'orcamento';
+        var phoneVal = m.phone != null ? m.phone : (os.client.phone || '');
+        var msgText = m.customText != null ? m.customText : generateWhatsAppMessage(os, state.settings, msgType);
+        var cleanWa = cleanPhoneForWhatsApp(phoneVal);
+        var waHref = 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent(msgText);
+        var publicLink = window.location.origin + window.location.pathname + '?view_os=' + encodeURIComponent(os.id);
+
+        root.innerHTML =
+          '<div class="modal-backdrop" data-backdrop="1">' +
+            '<div class="modal-box modal-lg">' +
+              '<div class="modal-header">' +
+                '<div class="flex items-center gap-2"><span style="color:var(--emerald)">' + icon('whatsapp', 18) + '</span><div><div class="font-bold">Enviar O.S. #' + os.osNumber + ' via WhatsApp</div><div class="text-xs text-muted">' + escapeHtml(os.client.name) + ' · ' + escapeHtml(os.vehicle.carName) + '</div></div></div>' +
+                '<button type="button" class="btn btn-xs btn-icon" data-close-modal="1">' + icon('x', 14) + '</button>' +
+              '</div>' +
+              '<div class="modal-body grid-2">' +
+                '<div class="flex-col gap-3">' +
+                  '<div class="field"><label class="field-label">Modelo de Mensagem</label>' +
+                    '<div class="seg-tabs">' +
+                      '<button type="button" class="seg-tab' + (msgType === 'orcamento' ? ' active' : '') + '" data-wa-tpl="orcamento">Orçamento</button>' +
+                      '<button type="button" class="seg-tab' + (msgType === 'conclusao' ? ' active' : '') + '" data-wa-tpl="conclusao">Conclusão</button>' +
+                      '<button type="button" class="seg-tab' + (msgType === 'cobranca' ? ' active' : '') + '" data-wa-tpl="cobranca">Cobrança PIX</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="field"><label class="field-label" for="wa-phone-input">WhatsApp do Cliente</label><input id="wa-phone-input" class="input" type="text" placeholder="(11) 99999-9999" value="' + escapeHtml(phoneVal) + '" /></div>' +
+                  '<div class="field"><label class="field-label" for="wa-msg-textarea">Editar Mensagem</label><textarea id="wa-msg-textarea" class="textarea" style="min-height:190px;font-size:12px">' + escapeHtml(msgText) + '</textarea></div>' +
+                '</div>' +
+                '<div class="flex-col gap-3">' +
+                  '<div class="text-xs font-bold text-sec">Pré-visualização no WhatsApp</div>' +
+                  '<div class="wa-preview"><div id="wa-bubble-preview" class="wa-bubble">' + escapeHtml(msgText) + '</div></div>' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<button type="button" class="btn btn-sm" id="wa-copy-text">' + icon('copy', 14) + '<span>Copiar Texto</span></button>' +
+                    '<button type="button" class="btn btn-sm" id="wa-copy-link">' + icon('copy', 14) + '<span>Copiar Link O.S.</span></button>' +
+                    '<a id="wa-open-link" href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-emerald" style="flex:1">' + icon('whatsapp', 14) + '<span>Abrir WhatsApp</span></a>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        var phEl = document.getElementById('wa-phone-input');
+        var taEl = document.getElementById('wa-msg-textarea');
+        var bubEl = document.getElementById('wa-bubble-preview');
+        var linkEl = document.getElementById('wa-open-link');
+        function syncWaLink() {
+          var c = cleanPhoneForWhatsApp(phEl.value);
+          var txt = taEl.value;
+          bubEl.textContent = txt;
+          linkEl.href = 'https://wa.me/' + c + '?text=' + encodeURIComponent(txt);
+        }
+        phEl.addEventListener('input', function () { m.phone = phEl.value; syncWaLink(); });
+        taEl.addEventListener('input', function () { m.customText = taEl.value; syncWaLink(); });
+        root.querySelectorAll('[data-wa-tpl]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            m.msgType = b.getAttribute('data-wa-tpl');
+            m.customText = null;
+            renderModal();
+          });
+        });
+        document.getElementById('wa-copy-text').addEventListener('click', function () { copyText(taEl.value, 'Mensagem copiada!'); });
+        document.getElementById('wa-copy-link').addEventListener('click', function () { copyText(publicLink, 'Link da O.S. copiado!'); });
+        return;
+      }
+
+      if (m.type === 'client') {
+        var co = state.orders.find(function (o) { return o.id === m.orderId; });
+        if (!co) { closeModal(); return; }
+        var st = state.settings;
+        var stInfo = getStatusBadgeInfo(co.status);
+        var itemsHtml = (co.laborItems || []).map(function (l) {
+          return '<tr><td>' + escapeHtml(l.description) + '</td><td class="text-right mono font-bold">' + formatCurrency(l.price) + '</td></tr>';
+        }).join('');
+        var approveWa = 'https://wa.me/' + cleanPhoneForWhatsApp(st.whatsapp || st.phone) + '?text=' + encodeURIComponent('Olá! Aprovo o orçamento da O.S. #' + co.osNumber + ' (' + co.vehicle.carName + ' - ' + formatPlate(co.vehicle.plate) + ').');
+
+        root.innerHTML =
+          '<div class="modal-backdrop" data-backdrop="1">' +
+            '<div class="modal-box modal-md">' +
+              '<div class="modal-header">' +
+                '<div class="flex items-center gap-2">' + icon('eye', 17) + '<div><div class="font-bold">Comprovante Digital · O.S. #' + co.osNumber + '</div><div class="text-xs text-muted">Visão pública do cliente</div></div></div>' +
+                '<button type="button" class="btn btn-xs btn-icon" data-close-modal="1">' + icon('x', 14) + '</button>' +
+              '</div>' +
+              '<div class="modal-body flex-col gap-3">' +
+                '<div class="flex justify-between items-center flex-wrap gap-2" style="padding-bottom:12px;border-bottom:1px solid var(--border)">' +
+                  '<div><div style="font-size:16px;font-weight:800">' + escapeHtml(st.tradeName || st.name || 'Oficina') + '</div><div class="text-xs text-muted">' + escapeHtml(st.address || '') + '</div></div>' +
+                  '<span class="badge ' + stInfo.badgeClass + '"><span class="badge-dot"></span>' + escapeHtml(stInfo.label) + '</span>' +
+                '</div>' +
+                '<div class="grid-2" style="background:var(--bg-canvas);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border)">' +
+                  '<div><div class="text-xs text-muted">Cliente</div><div class="font-bold">' + escapeHtml(co.client.name) + '</div></div>' +
+                  '<div><div class="text-xs text-muted">Veículo</div><div class="font-bold">' + escapeHtml(co.vehicle.carName) + ' · <span class="plate-tag">' + escapeHtml(formatPlate(co.vehicle.plate)) + '</span></div></div>' +
+                '</div>' +
+                '<table class="data-table" style="border:1px solid var(--border)"><thead><tr><th>Serviço / Mão de Obra</th><th class="text-right">Valor</th></tr></thead><tbody>' + (itemsHtml || '<tr><td colspan="2">Sem itens</td></tr>') + '</tbody></table>' +
+                '<div class="flex justify-between items-center" style="padding:12px;background:var(--blue-soft);border:1px solid var(--blue-border);border-radius:var(--radius-sm)">' +
+                  '<div><div class="text-xs font-semibold" style="color:var(--blue)">Total Geral</div>' + (co.calculatedDiscount > 0 ? '<div class="text-xs text-muted">Desconto aplicado: -' + formatCurrency(co.calculatedDiscount) + '</div>' : '') + '</div>' +
+                  '<div class="mono" style="font-size:20px;font-weight:800;color:var(--blue)">' + formatCurrency(co.totalAmount) + '</div>' +
+                '</div>' +
+                (st.pixKey ? '<div class="alert-box alert-emerald"><div><div class="font-bold text-xs">Pagamento via PIX (' + escapeHtml(st.pixKeyType) + ')</div><div class="mono font-bold">' + escapeHtml(st.pixKey) + '</div></div><button type="button" class="btn btn-xs" id="client-copy-pix">' + icon('copy', 12) + '<span>Copiar PIX</span></button></div>' : '') +
+              '</div>' +
+              '<div class="modal-footer">' +
+                '<button type="button" class="btn btn-sm" id="client-print-btn">' + icon('printer', 14) + '<span>Imprimir / PDF</span></button>' +
+                '<a href="' + escapeHtml(approveWa) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-emerald">' + icon('whatsapp', 14) + '<span>Aprovar no WhatsApp</span></a>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        var pixBtn = document.getElementById('client-copy-pix');
+        if (pixBtn) pixBtn.addEventListener('click', function () { copyText(st.pixKey, 'Chave PIX copiada!'); });
+        document.getElementById('client-print-btn').addEventListener('click', function () { printSingleOS(co); });
+        return;
+      }
+
+      if (m.type === 'product') {
+        var prod = m.product || {
+          id: '', code: '', name: '', category: PRODUCT_CATEGORIES[0], brand: '', location: '', unit: 'un',
+          costPrice: 0, salePrice: 0, currentStock: 0, minStock: 3, supplier: '', notes: ''
+        };
+        var catOptions = PRODUCT_CATEGORIES.map(function (c) { return '<option value="' + escapeHtml(c) + '"' + (prod.category === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>'; }).join('');
+        var unitOptions = PRODUCT_UNITS.map(function (u) { return '<option value="' + escapeHtml(u) + '"' + (prod.unit === u ? ' selected' : '') + '>' + escapeHtml(u) + '</option>'; }).join('');
+
+        root.innerHTML =
+          '<div class="modal-backdrop" data-backdrop="1">' +
+            '<div class="modal-box modal-md">' +
+              '<div class="modal-header">' +
+                '<div class="font-bold">' + (prod.id ? 'Editar Peça / Produto' : 'Cadastrar Nova Peça') + '</div>' +
+                '<button type="button" class="btn btn-xs btn-icon" data-close-modal="1">' + icon('x', 14) + '</button>' +
+              '</div>' +
+              '<form id="product-form" class="modal-body flex-col gap-3">' +
+                '<div class="grid-3">' +
+                  '<div class="field ac-wrap" style="grid-column:span 2"><label class="field-label">Nome da Peça *</label><input id="pf-name" class="input" type="text" required value="' + escapeHtml(prod.name) + '" placeholder="Ex: Filtro de Óleo do Motor" autocomplete="off" /><div class="ac-dropdown hidden" id="ac-pf-name"></div></div>' +
+                  '<div class="field"><label class="field-label">Código / SKU *</label><input id="pf-code" class="input mono" type="text" required value="' + escapeHtml(prod.code) + '" placeholder="Ex: FIL-001" /></div>' +
+                '</div>' +
+                '<div class="grid-3">' +
+                  '<div class="field"><label class="field-label">Categoria</label><select id="pf-cat" class="select">' + catOptions + '</select></div>' +
+                  '<div class="field"><label class="field-label">Marca</label><input id="pf-brand" class="input" type="text" value="' + escapeHtml(prod.brand || '') + '" placeholder="Ex: Bosch" /></div>' +
+                  '<div class="field"><label class="field-label">Localização</label><input id="pf-loc" class="input" type="text" value="' + escapeHtml(prod.location || '') + '" placeholder="Prateleira A1" /></div>' +
+                '</div>' +
+                '<div class="grid-4">' +
+                  '<div class="field"><label class="field-label">Unidade</label><select id="pf-unit" class="select">' + unitOptions + '</select></div>' +
+                  '<div class="field"><label class="field-label">Estoque Atual</label><input id="pf-stock" class="input mono" type="number" min="0" step="1" value="' + (prod.currentStock || 0) + '" /></div>' +
+                  '<div class="field"><label class="field-label">Estoque Mínimo</label><input id="pf-min" class="input mono" type="number" min="0" step="1" value="' + (prod.minStock || 0) + '" /></div>' +
+                  '<div class="field"><label class="field-label">Custo Unit. (R$)</label><input id="pf-cost" class="input mono" type="number" min="0" step="0.01" value="' + (prod.costPrice || 0) + '" /></div>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<div class="field"><label class="field-label">Preço Venda (R$)</label><input id="pf-sale" class="input mono" type="number" min="0" step="0.01" value="' + (prod.salePrice || 0) + '" /></div>' +
+                  '<div class="field"><label class="field-label">Fornecedor</label><input id="pf-sup" class="input" type="text" value="' + escapeHtml(prod.supplier || '') + '" /></div>' +
+                '</div>' +
+                '<div class="field"><label class="field-label">Aplicação / Observações</label><textarea id="pf-notes" class="textarea" style="min-height:60px">' + escapeHtml(prod.notes || '') + '</textarea></div>' +
+                '<div class="modal-footer" style="margin:0 -18px -18px">' +
+                  '<button type="button" class="btn btn-sm" data-close-modal="1">Cancelar</button>' +
+                  '<button type="submit" class="btn btn-primary btn-sm">' + icon('save', 14) + '<span>Salvar Peça</span></button>' +
+                '</div>' +
+              '</form>' +
+            '</div>' +
+          '</div>';
+
+        attachAutocomplete(document.getElementById('pf-name'), document.getElementById('ac-pf-name'), {
+          category: 'parts',
+          onSelect: function (item) {
+            if (item.secondaryText && !document.getElementById('pf-brand').value) document.getElementById('pf-brand').value = item.secondaryText;
+            if (item.extraValue > 0 && !(parseFloat(document.getElementById('pf-sale').value) > 0)) document.getElementById('pf-sale').value = item.extraValue;
+          }
+        });
+
+        document.getElementById('product-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('pf-name').value.trim();
+          var brand = document.getElementById('pf-brand').value.trim();
+          var sale = parseFloat(document.getElementById('pf-sale').value) || 0;
+          var savedObj = {
+            id: prod.id || uid('prod'),
+            code: document.getElementById('pf-code').value.trim().toUpperCase(),
+            name: name,
+            category: document.getElementById('pf-cat').value,
+            brand: brand,
+            location: document.getElementById('pf-loc').value.trim(),
+            unit: document.getElementById('pf-unit').value,
+            currentStock: parseInt(document.getElementById('pf-stock').value, 10) || 0,
+            minStock: parseInt(document.getElementById('pf-min').value, 10) || 0,
+            costPrice: parseFloat(document.getElementById('pf-cost').value) || 0,
+            salePrice: sale,
+            supplier: document.getElementById('pf-sup').value.trim(),
+            notes: document.getElementById('pf-notes').value.trim(),
+            createdAt: prod.createdAt
+          };
+          state.products = DB.saveOrUpdateProduct(savedObj);
+          SuggestionStore.learn('parts', name, { secondaryText: brand, extraValue: sale });
+          closeModal();
+          renderApp();
+          showToast('Peça salva no estoque!', 'success');
+        });
+        return;
+      }
+
+      if (m.type === 'movement') {
+        var mp = state.products.find(function (p) { return p.id === m.productId; });
+        if (!mp) { closeModal(); return; }
+        var movType = m.movType || 'entry';
+        root.innerHTML =
+          '<div class="modal-backdrop" data-backdrop="1">' +
+            '<div class="modal-box modal-sm">' +
+              '<div class="modal-header">' +
+                '<div class="font-bold">Movimentação de Estoque</div>' +
+                '<button type="button" class="btn btn-xs btn-icon" data-close-modal="1">' + icon('x', 14) + '</button>' +
+              '</div>' +
+              '<form id="movement-form" class="modal-body flex-col gap-3">' +
+                '<div style="padding:10px;background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius-sm)">' +
+                  '<div class="font-bold">' + escapeHtml(mp.name) + '</div>' +
+                  '<div class="text-xs text-muted mono">Saldo atual: ' + mp.currentStock + ' ' + escapeHtml(mp.unit) + '</div>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<div class="field"><label class="field-label">Tipo</label><select id="mv-type" class="select">' +
+                    '<option value="entry"' + (movType === 'entry' ? ' selected' : '') + '>Entrada (+)</option>' +
+                    '<option value="exit"' + (movType === 'exit' ? ' selected' : '') + '>Saída (-)</option>' +
+                    '<option value="adjustment"' + (movType === 'adjustment' ? ' selected' : '') + '>Ajuste Direto (=)</option>' +
+                  '</select></div>' +
+                  '<div class="field"><label class="field-label">Quantidade</label><input id="mv-qty" class="input mono" type="number" min="1" required value="1" /></div>' +
+                '</div>' +
+                '<div class="field"><label class="field-label">Motivo / Documento</label><input id="mv-reason" class="input" type="text" placeholder="Ex: Compra NF 551 ou Aplicação O.S. #1042" required /></div>' +
+                '<div class="modal-footer" style="margin:0 -18px -18px">' +
+                  '<button type="button" class="btn btn-sm" data-close-modal="1">Cancelar</button>' +
+                  '<button type="submit" class="btn btn-primary btn-sm">Confirmar Movimentação</button>' +
+                '</div>' +
+              '</form>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('movement-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var res = DB.recordStockMovement({
+            productId: mp.id,
+            type: document.getElementById('mv-type').value,
+            quantity: parseInt(document.getElementById('mv-qty').value, 10) || 0,
+            reason: document.getElementById('mv-reason').value.trim(),
+            userName: state.currentUser ? state.currentUser.name : 'Operador'
+          });
+          state.products = res.products;
+          state.movements = res.movements;
+          closeModal();
+          renderApp();
+          showToast('Movimentação registrada!', 'success');
+        });
+        return;
+      }
+
+      if (m.type === 'history') {
+        var movRows = state.movements.map(function (mv) {
+          var badge = mv.type === 'entry' ? '<span class="badge badge-emerald">Entrada</span>' : mv.type === 'exit' ? '<span class="badge badge-amber">Saída</span>' : '<span class="badge badge-blue">Ajuste</span>';
+          return '<tr><td class="text-xs mono">' + formatDateTime(mv.date) + '</td><td><div class="font-semibold">' + escapeHtml(mv.productName) + '</div><div class="text-xs text-muted">' + escapeHtml(mv.reason) + '</div></td><td>' + badge + '</td><td class="text-right mono font-bold">' + mv.previousStock + ' → ' + mv.newStock + '</td><td class="text-xs">' + escapeHtml(mv.userName) + '</td></tr>';
+        }).join('');
+        root.innerHTML =
+          '<div class="modal-backdrop" data-backdrop="1">' +
+            '<div class="modal-box modal-lg">' +
+              '<div class="modal-header"><div class="font-bold">Histórico de Movimentações (Auditoria)</div><button type="button" class="btn btn-xs btn-icon" data-close-modal="1">' + icon('x', 14) + '</button></div>' +
+              '<div class="modal-body" style="padding:0"><div class="table-wrap"><table class="data-table"><thead><tr><th>Data/Hora</th><th>Produto &amp; Motivo</th><th>Tipo</th><th class="text-right">Saldo</th><th>Usuário</th></tr></thead><tbody>' + (movRows || '<tr><td colspan="5" style="text-align:center;padding:30px">Sem registros</td></tr>') + '</tbody></table></div></div>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      if (m.type === 'backup') {
+        root.innerHTML =
+          '<div class="modal-backdrop" data-backdrop="1">' +
+            '<div class="modal-box modal-md">' +
+              '<div class="modal-header"><div class="font-bold">Backup &amp; Restauração do Banco Local</div><button type="button" class="btn btn-xs btn-icon" data-close-modal="1">' + icon('x', 14) + '</button></div>' +
+              '<div class="modal-body flex-col gap-4">' +
+                '<div class="card" style="padding:14px;background:var(--bg-canvas)">' +
+                  '<div class="font-bold mb-1">1. Exportar Cópia de Segurança (.json)</div>' +
+                  '<p class="text-xs text-muted mb-3">Salva todas as Ordens de Serviço, Estoque, Movimentações, Configurações e Termos Aprendidos em um arquivo.</p>' +
+                  '<button type="button" class="btn btn-dark btn-sm" id="bk-download-btn">' + icon('download', 14) + '<span>Baixar Backup Completo</span></button>' +
+                '</div>' +
+                '<div class="card" style="padding:14px">' +
+                  '<div class="font-bold mb-1">2. Restaurar de um Arquivo (.json)</div>' +
+                  '<p class="text-xs text-muted mb-3">Selecione um arquivo de backup AutoFix para substituir os dados atuais do navegador.</p>' +
+                  '<input id="bk-file-input" type="file" accept=".json,application/json" class="input input-sm" />' +
+                  '<div id="bk-status-msg" class="mt-2"></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.getElementById('bk-download-btn').addEventListener('click', function () {
+          DB.downloadBackup(state.orders, state.settings);
+          showToast('Backup baixado!', 'success');
+        });
+        document.getElementById('bk-file-input').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            var res = DB.importBackup(String(reader.result || ''));
+            var msgEl = document.getElementById('bk-status-msg');
+            if (res.success) {
+              state.orders = DB.getOrders();
+              state.products = DB.getProducts();
+              state.movements = DB.getMovements();
+              state.settings = DB.getWorkshopSettings();
+              closeModal();
+              renderApp();
+              showToast('Backup restaurado com sucesso!', 'success');
+            } else if (msgEl) {
+              msgEl.innerHTML = '<div class="alert-box alert-rose">' + escapeHtml(res.message) + '</div>';
+            }
+          };
+          reader.readAsText(file);
+        });
+        return;
+      }
+
+      if (m.type === 'settings') {
+        renderSettingsModal(root, m);
+      }
+    }
+
+    function renderSettingsModal(root, m) {
+      var activeTab = m.tab || 'workshop';
+      var st = state.settings;
+      var suggestions = SuggestionStore.getAll();
+      var sugCat = m.sugCat || 'all';
+      var sugSearch = m.sugSearch || '';
+      var catMeta = [
+        { id: 'all', label: 'Todas' },
+        { id: 'clients', label: 'Clientes' },
+        { id: 'vehicles', label: 'Veículos' },
+        { id: 'services', label: 'Mão de Obra' },
+        { id: 'parts', label: 'Peças' },
+        { id: 'mechanics', label: 'Mecânicos' }
+      ];
+
+      function buildSugListHtml() {
+        var allS = SuggestionStore.getAll();
+        var nq = normalizeText(sugSearch);
+        var filtered = allS.filter(function (item) {
+          var mc = sugCat === 'all' || item.category === sugCat;
+          var ms = !nq || normalizeText(item.text).indexOf(nq) !== -1 || (item.secondaryText && normalizeText(item.secondaryText).indexOf(nq) !== -1);
+          return mc && ms;
+        });
+        if (!filtered.length) {
+          return '<div style="padding:32px;text-align:center;color:var(--text-muted)">Nenhum termo salvo encontrado.</div>';
+        }
+        return filtered.map(function (item) {
+          var cl = (catMeta.find(function (c) { return c.id === item.category; }) || {}).label || item.category;
+          return (
+            '<div class="flex items-center justify-between gap-2" style="padding:9px 12px;border-bottom:1px solid var(--bg-subtle)">' +
+              '<div style="min-width:0;flex:1">' +
+                '<div class="flex items-center gap-2"><strong class="text-sm truncate">' + escapeHtml(item.text) + '</strong><span class="badge badge-slate" style="font-size:10px;padding:1px 6px">' + escapeHtml(cl) + '</span></div>' +
+                (item.secondaryText ? '<div class="text-xs text-muted truncate">' + escapeHtml(item.secondaryText) + '</div>' : '') +
+              '</div>' +
+              '<div class="flex items-center gap-2" style="flex-shrink:0">' +
+                (item.extraValue > 0 ? '<span class="badge badge-emerald mono">' + formatCurrency(item.extraValue) + '</span>' : '') +
+                '<span class="text-xs text-muted mono">' + item.usageCount + 'x</span>' +
+                '<button type="button" class="btn btn-xs btn-icon" data-del-sug="' + escapeHtml(item.id) + '" title="Remover termo" style="color:var(--rose)">' + icon('trash', 13) + '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      var tabBody = '';
+      if (activeTab === 'workshop') {
+        tabBody =
+          '<form id="settings-workshop-form" class="flex-col gap-3">' +
+            '<div class="grid-2">' +
+              '<div class="field"><label class="field-label">Nome Fantasia *</label><input id="st-trade" class="input" type="text" required value="' + escapeHtml(st.tradeName) + '" /></div>' +
+              '<div class="field"><label class="field-label">Razão Social</label><input id="st-name" class="input" type="text" value="' + escapeHtml(st.name) + '" /></div>' +
+            '</div>' +
+            '<div class="grid-3">' +
+              '<div class="field"><label class="field-label">CNPJ / CPF</label><input id="st-cnpj" class="input" type="text" value="' + escapeHtml(st.cnpj) + '" /></div>' +
+              '<div class="field"><label class="field-label">WhatsApp</label><input id="st-wa" class="input" type="text" value="' + escapeHtml(st.whatsapp) + '" /></div>' +
+              '<div class="field"><label class="field-label">Telefone Fixo</label><input id="st-phone" class="input" type="text" value="' + escapeHtml(st.phone) + '" /></div>' +
+            '</div>' +
+            '<div class="field"><label class="field-label">Endereço Completo</label><input id="st-addr" class="input" type="text" value="' + escapeHtml(st.address) + '" /></div>' +
+            '<div class="grid-3">' +
+              '<div class="field"><label class="field-label">Tipo Chave PIX</label><select id="st-pix-type" class="select">' +
+                ['CNPJ', 'CPF', 'Celular', 'E-mail', 'Aleatória'].map(function (t) { return '<option value="' + t + '"' + (st.pixKeyType === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') +
+              '</select></div>' +
+              '<div class="field" style="grid-column:span 2"><label class="field-label">Chave PIX da Oficina</label><input id="st-pix-key" class="input mono" type="text" value="' + escapeHtml(st.pixKey) + '" /></div>' +
+            '</div>' +
+            '<div class="grid-4">' +
+              '<div class="field"><label class="field-label">Garantia (Dias)</label><input id="st-warranty" class="input mono" type="number" value="' + (st.defaultWarrantyDays || 90) + '" /></div>' +
+              '<div class="field" style="grid-column:span 3"><label class="field-label">Termo de Garantia na O.S.</label><input id="st-terms" class="input" type="text" value="' + escapeHtml(st.termsAndConditions) + '" /></div>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 mt-2"><button type="button" class="btn btn-sm" data-close-modal="1">Cancelar</button><button type="submit" class="btn btn-primary btn-sm">' + icon('save', 14) + '<span>Salvar Dados</span></button></div>' +
+          '</form>';
+      } else if (activeTab === 'suggestions') {
+        var catBtns = catMeta.map(function (c) {
+          var cnt = c.id === 'all' ? suggestions.length : suggestions.filter(function (s) { return s.category === c.id; }).length;
+          return '<button type="button" class="seg-tab' + (sugCat === c.id ? ' active' : '') + '" data-sug-cat="' + c.id + '">' + c.label + ' (' + cnt + ')</button>';
+        }).join('');
+
+        tabBody =
+          '<div class="flex-col gap-3">' +
+            '<div class="flex items-center justify-between flex-wrap gap-2">' +
+              '<div class="text-xs text-muted">Nomes de clientes, veículos, serviços, peças e mecânicos são aprendidos automaticamente ao usar as O.S.</div>' +
+              '<div class="flex items-center gap-2">' +
+                '<button type="button" class="btn btn-xs btn-amber" id="sug-toggle-add">' + icon('plus', 13) + '<span>Novo Termo</span></button>' +
+                (m.confirmRestoreSug
+                  ? '<button type="button" class="btn btn-xs btn-primary" id="sug-confirm-restore">Confirmar Restauração</button><button type="button" class="btn btn-xs" id="sug-cancel-restore">Cancelar</button>'
+                  : '<button type="button" class="btn btn-xs" id="sug-ask-restore">' + icon('refresh', 13) + '<span>Restaurar Padrões</span></button>') +
+              '</div>' +
+            '</div>' +
+            (m.showAddSug ?
+              '<form id="sug-add-form" class="card" style="padding:12px;background:var(--amber-soft);border-color:var(--amber-border)">' +
+                '<div class="grid-3 mb-2">' +
+                  '<select id="new-sug-cat" class="select input-sm"><option value="services">Mão de Obra</option><option value="vehicles">Veículos</option><option value="clients">Clientes</option><option value="parts">Peças</option><option value="mechanics">Mecânicos</option></select>' +
+                  '<input id="new-sug-text" class="input input-sm" type="text" required placeholder="Nome / termo principal *" style="grid-column:span 2" />' +
+                '</div>' +
+                '<div class="grid-3">' +
+                  '<input id="new-sug-sec" class="input input-sm" type="text" placeholder="Secundário (Placa, Tel, Marca)" />' +
+                  '<input id="new-sug-price" class="input input-sm mono" type="number" step="0.01" placeholder="Valor R$ (opcional)" />' +
+                  '<button type="submit" class="btn btn-xs btn-amber">Salvar Termo</button>' +
+                '</div>' +
+              '</form>' : '') +
+            '<div class="flex items-center justify-between flex-wrap gap-2">' +
+              '<div class="seg-tabs">' + catBtns + '</div>' +
+              '<div class="input-icon-wrap" style="width:220px"><span class="input-icon-left">' + icon('search', 14) + '</span><input id="sug-search-input" class="input input-sm" type="text" placeholder="Pesquisar termo..." value="' + escapeHtml(sugSearch) + '" /></div>' +
+            '</div>' +
+            '<div class="card" style="max-height:300px;overflow-y:auto" id="sug-list-container">' + buildSugListHtml() + '</div>' +
+          '</div>';
+      } else if (activeTab === 'danger') {
+        var typedOk = (m.confirmZerar || '').trim().toUpperCase() === 'ZERAR';
+        tabBody =
+          '<div class="flex-col gap-3">' +
+            '<div class="alert-box alert-rose" style="flex-direction:column">' +
+              '<div class="flex items-center gap-2 font-bold">' + icon('alert', 16) + '<span>Zona de Perigo: Reiniciar Sistema do Zero</span></div>' +
+              '<div class="text-xs">Esta ação apagará permanentemente todas as Ordens de Serviço, Peças em Estoque, Movimentações, Sugestões Aprendidas e deixará os dados da oficina totalmente em branco.</div>' +
+            '</div>' +
+            '<div class="card" style="padding:14px;background:var(--bg-canvas)">' +
+              '<div class="flex items-center justify-between flex-wrap gap-2">' +
+                '<div><div class="font-bold text-sm">Passo 1: Salvar Backup antes de zerar (Recomendado)</div><div class="text-xs text-muted">Baixe uma cópia .json com todos os dados atuais.</div></div>' +
+                '<button type="button" class="btn btn-dark btn-sm" id="danger-backup-btn">' + icon('download', 14) + '<span>Baixar Backup</span></button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card" style="padding:14px;background:var(--rose-soft);border-color:var(--rose-border)">' +
+              '<div class="font-bold text-sm mb-2">Passo 2: Digite <span class="mono">ZERAR</span> para confirmar a limpeza total</div>' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<input id="danger-zerar-input" class="input mono font-bold" style="flex:1;min-width:180px;text-transform:uppercase" type="text" placeholder="Digite ZERAR" value="' + escapeHtml(m.confirmZerar || '') + '" />' +
+                '<button type="button" class="btn btn-danger btn-sm" id="danger-confirm-btn"' + (typedOk ? '' : ' disabled') + '>' + icon('trash', 14) + '<span>Zerar Tudo e Recomeçar</span></button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      root.innerHTML =
+        '<div class="modal-backdrop" data-backdrop="1">' +
+          '<div class="modal-box modal-lg">' +
+            '<div class="modal-header">' +
+              '<div class="flex items-center gap-2">' + icon('settings', 17) + '<div><div class="font-bold">Configurações do Sistema &amp; Oficina</div><div class="text-xs text-muted">Cadastro, termos inteligentes pré-escritos e reinicialização</div></div></div>' +
+              '<button type="button" class="btn btn-xs btn-icon" data-close-modal="1">' + icon('x', 14) + '</button>' +
+            '</div>' +
+            '<div style="padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg-canvas)">' +
+              '<div class="seg-tabs">' +
+                '<button type="button" class="seg-tab' + (activeTab === 'workshop' ? ' active' : '') + '" data-st-tab="workshop">Dados da Oficina</button>' +
+                '<button type="button" class="seg-tab' + (activeTab === 'suggestions' ? ' active' : '') + '" data-st-tab="suggestions">Termos Pré-escritos (' + suggestions.length + ')</button>' +
+                '<button type="button" class="seg-tab' + (activeTab === 'danger' ? ' active' : '') + '" data-st-tab="danger" style="color:var(--rose)">Reiniciar do Zero</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="modal-body">' + tabBody + '</div>' +
+          '</div>' +
+        '</div>';
+
+      root.querySelectorAll('[data-st-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          m.tab = b.getAttribute('data-st-tab');
+          renderModal();
+        });
+      });
+
+      if (activeTab === 'workshop') {
+        document.getElementById('settings-workshop-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          state.settings = Object.assign({}, state.settings, {
+            tradeName: document.getElementById('st-trade').value.trim(),
+            name: document.getElementById('st-name').value.trim(),
+            cnpj: document.getElementById('st-cnpj').value.trim(),
+            whatsapp: document.getElementById('st-wa').value.trim(),
+            phone: document.getElementById('st-phone').value.trim(),
+            address: document.getElementById('st-addr').value.trim(),
+            pixKeyType: document.getElementById('st-pix-type').value,
+            pixKey: document.getElementById('st-pix-key').value.trim(),
+            defaultWarrantyDays: parseInt(document.getElementById('st-warranty').value, 10) || 90,
+            termsAndConditions: document.getElementById('st-terms').value.trim()
+          });
+          DB.saveWorkshopSettings(state.settings);
+          closeModal();
+          renderApp();
+          showToast('Configurações salvas com sucesso!', 'success');
+        });
+      } else if (activeTab === 'suggestions') {
+        document.getElementById('sug-toggle-add').addEventListener('click', function () {
+          m.showAddSug = !m.showAddSug;
+          renderModal();
+        });
+        var askR = document.getElementById('sug-ask-restore');
+        if (askR) askR.addEventListener('click', function () { m.confirmRestoreSug = true; renderModal(); });
+        var canR = document.getElementById('sug-cancel-restore');
+        if (canR) canR.addEventListener('click', function () { m.confirmRestoreSug = false; renderModal(); });
+        var conR = document.getElementById('sug-confirm-restore');
+        if (conR) conR.addEventListener('click', function () {
+          SuggestionStore.resetDefaults();
+          m.confirmRestoreSug = false;
+          renderModal();
+          showToast('Sugestões padrão restauradas!', 'success');
+        });
+        var addForm = document.getElementById('sug-add-form');
+        if (addForm) {
+          addForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var txt = document.getElementById('new-sug-text').value.trim();
+            if (!txt) return;
+            SuggestionStore.learn(document.getElementById('new-sug-cat').value, txt, {
+              secondaryText: document.getElementById('new-sug-sec').value.trim(),
+              extraValue: parseFloat(document.getElementById('new-sug-price').value) || 0
+            });
+            m.showAddSug = false;
+            renderModal();
+            showToast('Termo pré-escrito adicionado!', 'success');
+          });
+        }
+        root.querySelectorAll('[data-sug-cat]').forEach(function (b) {
+          b.addEventListener('click', function () { m.sugCat = b.getAttribute('data-sug-cat'); renderModal(); });
+        });
+        var searchIn = document.getElementById('sug-search-input');
+        searchIn.addEventListener('input', function () {
+          sugSearch = searchIn.value;
+          m.sugSearch = sugSearch;
+          document.getElementById('sug-list-container').innerHTML = buildSugListHtml();
+        });
+        document.getElementById('sug-list-container').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-del-sug]');
+          if (!btn) return;
+          SuggestionStore.remove(btn.getAttribute('data-del-sug'));
+          renderModal();
+          showToast('Termo removido.', 'success');
+        });
+      } else if (activeTab === 'danger') {
+        document.getElementById('danger-backup-btn').addEventListener('click', function () {
+          DB.downloadBackup(state.orders, state.settings);
+          showToast('Backup baixado! Agora você pode zerar com segurança.', 'success');
+        });
+        var zIn = document.getElementById('danger-zerar-input');
+        var zBtn = document.getElementById('danger-confirm-btn');
+        zIn.addEventListener('input', function () {
+          m.confirmZerar = zIn.value;
+          zBtn.disabled = zIn.value.trim().toUpperCase() !== 'ZERAR';
+        });
+        zBtn.addEventListener('click', function () {
+          if (zIn.value.trim().toUpperCase() !== 'ZERAR') return;
+          state.settings = DB.wipeAllToBlank();
+          state.orders = [];
+          state.products = [];
+          state.movements = [];
+          state.editingOrder = null;
+          state.formDraft = null;
+          state.activeTab = 'dashboard';
+          closeModal();
+          renderApp();
+          showToast('Sistema reiniciado do zero! Todos os registros foram apagados.', 'success');
+        });
+      }
+    }
+
+    // =========================================================
+    // 13. MAIN APP RENDER & EVENT BINDING
+    // =========================================================
+    function renderApp() {
+      var app = document.getElementById('app');
+      if (!app) return;
+      if (!state.currentUser) {
+        renderAuthScreen();
+        return;
+      }
+
+      var content = '';
+      if (state.activeTab === 'dashboard') content = renderDashboard();
+      else if (state.activeTab === 'new_os') content = renderServiceOrderForm();
+      else if (state.activeTab === 'orders') content = renderServiceOrderList();
+      else if (state.activeTab === 'inventory') content = renderInventoryManager();
+
+      app.innerHTML =
+        '<div class="app-shell">' +
+          renderNavbar() +
+          '<main class="container">' + content + '</main>' +
+        '</div>';
+
+      bindGlobalNavEvents();
+      if (state.activeTab === 'dashboard') bindDashboardEvents();
+      else if (state.activeTab === 'orders') bindOrdersListEvents();
+      else if (state.activeTab === 'new_os') bindOrderFormEvents();
+      else if (state.activeTab === 'inventory') bindInventoryEvents();
+    }
+
+    function bindGlobalNavEvents() {
+      document.querySelectorAll('[data-nav]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-nav');
+          if (target === 'new_os') {
+            state.editingOrder = null;
+            state.formDraft = null;
+            initFormDraft();
+          }
+          state.activeTab = target;
+          renderApp();
+        });
+      });
+      var topNew = document.getElementById('btn-new-os-top');
+      if (topNew) topNew.addEventListener('click', function () {
+        state.editingOrder = null;
+        state.formDraft = null;
+        initFormDraft();
+        state.activeTab = 'new_os';
+        renderApp();
+      });
+      var setBtn = document.getElementById('btn-open-settings');
+      if (setBtn) setBtn.addEventListener('click', function () { openModal({ type: 'settings', tab: 'workshop' }); });
+      var outBtn = document.getElementById('btn-logout');
+      if (outBtn) outBtn.addEventListener('click', function () {
+        state.currentUser = null;
+        DB.saveCurrentUser(null);
+        renderApp();
+      });
+    }
+
+    function bindDashboardEvents() {
+      var bOrders = document.getElementById('dash-btn-orders');
+      if (bOrders) bOrders.addEventListener('click', function () { state.activeTab = 'orders'; renderApp(); });
+      var lOrders = document.getElementById('dash-link-orders');
+      if (lOrders) lOrders.addEventListener('click', function () { state.activeTab = 'orders'; renderApp(); });
+      var lInv = document.getElementById('dash-link-inv');
+      if (lInv) lInv.addEventListener('click', function () { state.activeTab = 'inventory'; renderApp(); });
+      var bNew = document.getElementById('dash-btn-new');
+      if (bNew) bNew.addEventListener('click', function () {
+        state.editingOrder = null; state.formDraft = null; initFormDraft(); state.activeTab = 'new_os'; renderApp();
+      });
+      document.querySelectorAll('[data-edit-os]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var o = state.orders.find(function (x) { return x.id === b.getAttribute('data-edit-os'); });
+          if (o) { state.editingOrder = o; state.formDraft = null; initFormDraft(); state.activeTab = 'new_os'; renderApp(); }
+        });
+      });
+      document.querySelectorAll('[data-wa-os]').forEach(function (b) {
+        b.addEventListener('click', function () { openModal({ type: 'whatsapp', orderId: b.getAttribute('data-wa-os') }); });
+      });
+    }
+
+    function bindOrdersListEvents() {
+      var sIn = document.getElementById('os-search-input');
+      var stSel = document.getElementById('os-status-filter');
+      var pySel = document.getElementById('os-payment-filter');
+      var wrap = document.getElementById('orders-table-wrap');
+
+      function refreshTable() { wrap.innerHTML = buildOrdersTableHtml(); }
+      sIn.addEventListener('input', function () { state.orderFilter.search = sIn.value; refreshTable(); });
+      stSel.addEventListener('change', function () { state.orderFilter.status = stSel.value; refreshTable(); });
+      pySel.addEventListener('change', function () { state.orderFilter.payment = pySel.value; refreshTable(); });
+
+      document.getElementById('os-list-new').addEventListener('click', function () {
+        state.editingOrder = null; state.formDraft = null; initFormDraft(); state.activeTab = 'new_os'; renderApp();
+      });
+      document.getElementById('os-export-csv').addEventListener('click', function () { exportOrdersToCSV(getFilteredOrders()); });
+      document.getElementById('os-print-report').addEventListener('click', function () { printOrdersReport(getFilteredOrders()); });
+
+      wrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn) return;
+        var id;
+        if ((id = btn.getAttribute('data-edit-os'))) {
+          var o = state.orders.find(function (x) { return x.id === id; });
+          if (o) { state.editingOrder = o; state.formDraft = null; initFormDraft(); state.activeTab = 'new_os'; renderApp(); }
+        } else if ((id = btn.getAttribute('data-client-os'))) {
+          openModal({ type: 'client', orderId: id });
+        } else if ((id = btn.getAttribute('data-wa-os'))) {
+          openModal({ type: 'whatsapp', orderId: id });
+        } else if ((id = btn.getAttribute('data-print-os'))) {
+          var op = state.orders.find(function (x) { return x.id === id; });
+          if (op) printSingleOS(op);
+        } else if ((id = btn.getAttribute('data-dup-os'))) {
+          var src = state.orders.find(function (x) { return x.id === id; });
+          if (src) {
+            var copy = JSON.parse(JSON.stringify(src));
+            copy.id = uid('os');
+            copy.osNumber = DB.getNextOSNumber(state.orders);
+            copy.status = 'pendente';
+            copy.paymentStatus = 'pendente';
+            copy.entryDate = todayISO();
+            copy.createdAt = new Date().toISOString();
+            copy.updatedAt = new Date().toISOString();
+            state.orders = [copy].concat(state.orders);
+            DB.saveOrders(state.orders);
+            refreshTable();
+            showToast('O.S. duplicada como #' + copy.osNumber + '!', 'success');
+          }
+        } else if ((id = btn.getAttribute('data-ask-del-os'))) {
+          state.orderFilter.confirmDeleteId = id;
+          refreshTable();
+        } else if (btn.getAttribute('data-cancel-del-os')) {
+          state.orderFilter.confirmDeleteId = null;
+          refreshTable();
+        } else if ((id = btn.getAttribute('data-confirm-del-os'))) {
+          state.orders = state.orders.filter(function (x) { return x.id !== id; });
+          state.orderFilter.confirmDeleteId = null;
+          DB.saveOrders(state.orders);
+          refreshTable();
+          showToast('Ordem de Serviço excluída.', 'success');
+        }
+      });
+    }
+
+    function bindLaborAutocompleteRows() {
+      var listEl = document.getElementById('os-labor-list');
+      if (!listEl) return;
+      listEl.querySelectorAll('.labor-desc-input').forEach(function (inp) {
+        var idx = parseInt(inp.getAttribute('data-idx'), 10);
+        attachAutocomplete(inp, document.getElementById('ac-labor-desc-' + idx), {
+          category: 'services',
+          onSelect: function (item) {
+            state.formDraft.laborItems[idx].description = item.text;
+            if (item.extraValue > 0 && !(state.formDraft.laborItems[idx].price > 0)) {
+              state.formDraft.laborItems[idx].price = item.extraValue;
+              var pInp = listEl.querySelector('.labor-price-input[data-idx="' + idx + '"]');
+              if (pInp) pInp.value = item.extraValue;
+            }
+            recalcDraftTotals();
+            scheduleAutosave();
+          }
+        });
+      });
+      listEl.querySelectorAll('.labor-mec-input').forEach(function (inp) {
+        var idx = parseInt(inp.getAttribute('data-idx'), 10);
+        attachAutocomplete(inp, document.getElementById('ac-labor-mec-' + idx), {
+          category: 'mechanics',
+          onSelect: function (item) {
+            state.formDraft.laborItems[idx].mechanic = item.text;
+            scheduleAutosave();
+          }
+        });
+      });
+    }
+
+    function bindOrderFormEvents() {
+      var d = state.formDraft;
+      var clientNameEl = document.getElementById('os-client-name');
+      var clientPhoneEl = document.getElementById('os-client-phone');
+      var clientDocEl = document.getElementById('os-client-doc');
+      var vehNameEl = document.getElementById('os-vehicle-name');
+      var vehPlateEl = document.getElementById('os-vehicle-plate');
+      var vehKmEl = document.getElementById('os-vehicle-km');
+      var notesEl = document.getElementById('os-notes');
+      var statusEl = document.getElementById('os-status');
+      var mechEl = document.getElementById('os-mechanic');
+      var entryEl = document.getElementById('os-entry-date');
+      var delivEl = document.getElementById('os-delivery-date');
+      var discTypeEl = document.getElementById('os-discount-type');
+      var discValEl = document.getElementById('os-discount-val');
+      var payMethodEl = document.getElementById('os-pay-method');
+      var payStatusEl = document.getElementById('os-pay-status');
+      var laborListEl = document.getElementById('os-labor-list');
+
+      attachAutocomplete(clientNameEl, document.getElementById('ac-os-client'), {
+        category: 'clients',
+        onSelect: function (item) {
+          d.client.name = item.text;
+          if (item.secondaryText && !clientPhoneEl.value) {
+            clientPhoneEl.value = item.secondaryText;
+            d.client.phone = item.secondaryText;
+          }
+          scheduleAutosave();
+        }
+      });
+      attachAutocomplete(vehNameEl, document.getElementById('ac-os-vehicle'), {
+        category: 'vehicles',
+        onSelect: function (item) {
+          d.vehicle.carName = item.text;
+          scheduleAutosave();
+        }
+      });
+      attachAutocomplete(mechEl, document.getElementById('ac-os-mechanic'), {
+        category: 'mechanics',
+        onSelect: function (item) {
+          d.mechanicResponsible = item.text;
+          scheduleAutosave();
+        }
+      });
+
+      clientNameEl.addEventListener('input', function () { d.client.name = clientNameEl.value; scheduleAutosave(); });
+      clientPhoneEl.addEventListener('input', function () { d.client.phone = clientPhoneEl.value; scheduleAutosave(); });
+      clientDocEl.addEventListener('input', function () { d.client.document = clientDocEl.value; scheduleAutosave(); });
+      vehNameEl.addEventListener('input', function () { d.vehicle.carName = vehNameEl.value; scheduleAutosave(); });
+      vehPlateEl.addEventListener('input', function () { vehPlateEl.value = vehPlateEl.value.toUpperCase(); d.vehicle.plate = vehPlateEl.value; scheduleAutosave(); });
+      vehKmEl.addEventListener('input', function () { d.vehicle.km = vehKmEl.value; scheduleAutosave(); });
+      notesEl.addEventListener('input', function () { d.serviceNotes = notesEl.value; scheduleAutosave(); });
+      statusEl.addEventListener('change', function () { d.status = statusEl.value; scheduleAutosave(); });
+      mechEl.addEventListener('input', function () { d.mechanicResponsible = mechEl.value; scheduleAutosave(); });
+      entryEl.addEventListener('change', function () { d.entryDate = entryEl.value; scheduleAutosave(); });
+      delivEl.addEventListener('change', function () { d.expectedDeliveryDate = delivEl.value; scheduleAutosave(); });
+      discTypeEl.addEventListener('change', function () { d.discountType = discTypeEl.value; recalcDraftTotals(); scheduleAutosave(); });
+      discValEl.addEventListener('input', function () { d.discountValue = parseFloat(discValEl.value) || 0; recalcDraftTotals(); scheduleAutosave(); });
+      payMethodEl.addEventListener('change', function () { d.paymentMethod = payMethodEl.value; scheduleAutosave(); });
+      payStatusEl.addEventListener('change', function () { d.paymentStatus = payStatusEl.value; scheduleAutosave(); });
+
+      function rerenderLaborRows() {
+        laborListEl.innerHTML = buildLaborItemsHtml();
+        bindLaborAutocompleteRows();
+        recalcDraftTotals();
+        scheduleAutosave();
+      }
+      bindLaborAutocompleteRows();
+
+      laborListEl.addEventListener('input', function (e) {
+        var idx = parseInt(e.target.getAttribute('data-idx'), 10);
+        if (isNaN(idx) || !d.laborItems[idx]) return;
+        if (e.target.classList.contains('labor-desc-input')) d.laborItems[idx].description = e.target.value;
+        else if (e.target.classList.contains('labor-mec-input')) d.laborItems[idx].mechanic = e.target.value;
+        else if (e.target.classList.contains('labor-price-input')) { d.laborItems[idx].price = parseFloat(e.target.value) || 0; recalcDraftTotals(); }
+        scheduleAutosave();
+      });
+
+      laborListEl.addEventListener('click', function (e) {
+        var rm = e.target.closest('.labor-remove-btn');
+        if (!rm) return;
+        var idx = parseInt(rm.getAttribute('data-idx'), 10);
+        if (d.laborItems.length <= 1) {
+          d.laborItems[0] = { id: uid('lab'), description: '', mechanic: '', price: 0 };
+        } else {
+          d.laborItems.splice(idx, 1);
+        }
+        rerenderLaborRows();
+      });
+
+      document.getElementById('os-add-labor').addEventListener('click', function () {
+        d.laborItems.push({ id: uid('lab'), description: '', mechanic: d.mechanicResponsible || '', price: 0 });
+        rerenderLaborRows();
+      });
+
+      document.querySelectorAll('[data-quick-srv]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var srv = COMMON_SERVICES[parseInt(b.getAttribute('data-quick-srv'), 10)];
+          if (!srv) return;
+          if (d.laborItems.length === 1 && !d.laborItems[0].description && !(d.laborItems[0].price > 0)) {
+            d.laborItems[0] = { id: uid('lab'), description: srv.description, mechanic: srv.mechanic, price: srv.price };
+          } else {
+            d.laborItems.push({ id: uid('lab'), description: srv.description, mechanic: srv.mechanic, price: srv.price });
+          }
+          rerenderLaborRows();
+        });
+      });
+
+      function saveAndValidate(markConcluded) {
+        if (!d.client.name.trim()) { showToast('Informe o nome do cliente.', 'error'); clientNameEl.focus(); return false; }
+        if (!d.vehicle.carName.trim() || !d.vehicle.plate.trim()) { showToast('Informe o veículo e a placa.', 'error'); vehNameEl.focus(); return false; }
+        if (markConcluded) {
+          d.status = 'concluido';
+          d.completionDate = todayISO();
+          statusEl.value = 'concluido';
+        }
+        recalcDraftTotals();
+        persistDraftSnapshot(true);
+        triggerAutoLearnFromOrder(d);
+        showToast(markConcluded ? 'O.S. #' + d.osNumber + ' concluída e salva!' : 'O.S. #' + d.osNumber + ' salva com sucesso!', 'success');
+        return true;
+      }
+
+      document.getElementById('os-back-btn').addEventListener('click', function () { state.activeTab = 'orders'; renderApp(); });
+      document.getElementById('os-form-save').addEventListener('click', function () { saveAndValidate(false); });
+      document.getElementById('os-conclude-btn').addEventListener('click', function () {
+        if (saveAndValidate(true)) { state.activeTab = 'orders'; renderApp(); }
+      });
+      document.getElementById('os-form-print').addEventListener('click', function () {
+        if (saveAndValidate(false)) printSingleOS(d);
+      });
+      document.getElementById('os-form-wa').addEventListener('click', function () {
+        if (saveAndValidate(false)) openModal({ type: 'whatsapp', orderId: d.id });
+      });
+    }
+
+    function bindInventoryEvents() {
+      var sIn = document.getElementById('inv-search-input');
+      var catSel = document.getElementById('inv-cat-filter');
+      var stkSel = document.getElementById('inv-stock-filter');
+      var wrap = document.getElementById('inventory-table-wrap');
+
+      function refreshTable() { wrap.innerHTML = buildInventoryTableHtml(); }
+      sIn.addEventListener('input', function () { state.invFilter.search = sIn.value; refreshTable(); });
+      catSel.addEventListener('change', function () { state.invFilter.category = catSel.value; refreshTable(); });
+      stkSel.addEventListener('change', function () { state.invFilter.stockStatus = stkSel.value; refreshTable(); });
+
+      document.getElementById('inv-new-prod').addEventListener('click', function () { openModal({ type: 'product', product: null }); });
+      document.getElementById('inv-open-history').addEventListener('click', function () { openModal({ type: 'history' }); });
+      document.getElementById('inv-open-backup').addEventListener('click', function () { openModal({ type: 'backup' }); });
+      document.getElementById('inv-export-csv').addEventListener('click', function () { exportInventoryToCSV(getFilteredProducts()); });
+
+      wrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn) return;
+        var id;
+        if ((id = btn.getAttribute('data-mov-prod'))) {
+          openModal({ type: 'movement', productId: id, movType: btn.getAttribute('data-mov-type') });
+        } else if ((id = btn.getAttribute('data-edit-prod'))) {
+          var p = state.products.find(function (x) { return x.id === id; });
+          if (p) openModal({ type: 'product', product: p });
+        } else if ((id = btn.getAttribute('data-ask-del-prod'))) {
+          state.invFilter.confirmDeleteId = id;
+          refreshTable();
+        } else if (btn.getAttribute('data-cancel-del-prod')) {
+          state.invFilter.confirmDeleteId = null;
+          refreshTable();
+        } else if ((id = btn.getAttribute('data-confirm-del-prod'))) {
+          state.products = DB.deleteProduct(id);
+          state.invFilter.confirmDeleteId = null;
+          renderApp();
+          showToast('Peça removida do estoque.', 'success');
+        }
+      });
+    }
+
+    // Global modal close handlers
+    document.getElementById('modal-root').addEventListener('click', function (e) {
+      if (e.target.getAttribute('data-backdrop') || e.target.closest('[data-close-modal]')) {
+        closeModal();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.modal) closeModal();
+    });
+
+    // Boot Application + check ?view_os=
+    function initApp() {
+      renderApp();
+      var params = new URLSearchParams(window.location.search);
+      var viewOsId = params.get('view_os');
+      if (viewOsId) {
+        var found = state.orders.find(function (o) { return o.id === viewOsId; });
+        if (found) openModal({ type: 'client', orderId: found.id });
+      }
+    }
+
+    initApp();
+  })();
+  </script>
+</body>
+</html>
